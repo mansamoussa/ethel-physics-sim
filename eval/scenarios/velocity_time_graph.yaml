@@ -1,0 +1,18 @@
+# Diagrams group: a graph of motion at constant acceleration.
+
+name: velocity_time_graph
+group: diagrams
+law: uniform_acceleration
+tolerance: 0.01
+
+prompts:
+  - "Plot the velocity-time graph of a car braking from 20 m/s at 4 m/s squared until it stops"
+  - "Draw a velocity against time graph for a train decelerating uniformly to rest, and let me change the deceleration"
+  - "Graph how the speed of a braking cyclist falls with time at constant deceleration"
+
+expected_controls:
+  - match: curves
+    label: initial speed or acceleration
+
+expected_readouts:
+  - value_at

@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "title": "Mass on a spring",
+  "explanation": "A mass hanging from an ideal spring obeys Hooke's law, $F = -kx$: the restoring force grows in proportion to how far the mass is displaced from equilibrium. That linear restoring force produces simple harmonic motion with period\n\n$$T = 2\\pi\\sqrt{\\frac{m}{k}}$$\n\nWith $m = 2$ kg and $k = 50$ N/m the period is $T = 1.257$ s. Note what the formula does *not* contain: amplitude. The bob starts 1.6 m below its equilibrium at $y = 4.61$ m, so it swings through a wide arc — but pull it further still and each oscillation takes exactly as long. Increase the mass to slow it down; stiffen the spring to speed it up.",
+  "duration_s": 10.0,
+  "scene": {
+    "gravity": {
+      "x": 0,
+      "y": -9.81,
+      "z": 0
+    },
+    "ground": false,
+    "ground_material": {
+      "name": "wood",
+      "mu_s": 0.5,
+      "mu_k": 0.4,
+      "restitution": 0.0
+    },
+    "camera": {
+      "position": {
+        "x": 0,
+        "y": 5.5,
+        "z": 9
+      },
+      "target": {
+        "x": 0,
+        "y": 5.5,
+        "z": 0
+      },
+      "fov": 60
+    },
+    "bodies": [
+      {
+        "id": "anchor",
+        "type": "fixed",
+        "shape": {
+          "kind": "box",
+          "half_extents": {
+            "x": 0.6,
+            "y": 0.1,
+            "z": 0.6
+          }
+        },
+        "position": {
+          "x": 0,
+          "y": 8,
+          "z": 0
+        },
+        "rotation_deg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "linear_velocity": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mass_kg": null,
+        "material": {
+          "name": "steel",
+          "mu_s": 0.25,
+          "mu_k": 0.15,
+          "restitution": 0.0
+        },
+        "color": "#555f66",
+        "rests_on": null,
+        "pivot": null
+      },
+      {
+        "id": "bob",
+        "type": "dynamic",
+        "shape": {
+          "kind": "sphere",
+          "radius": 0.4
+        },
+        "position": {
+          "x": 0,
+          "y": 3.0,
+          "z": 0
+        },
+        "rotation_deg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "linear_velocity": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mass_kg": 2.0,
+        "material": {
+          "name": "steel",
+          "mu_s": 0.25,
+          "mu_k": 0.15,
+          "restitution": 0.0
+        },
+        "color": "#0077ff",
+        "rests_on": null,
+        "pivot": null
+      }
+    ],
+    "joints": [
+      {
+        "id": "spring",
+        "kind": "spring",
+        "body_a": "anchor",
+        "body_b": "bob",
+        "axis": "y",
+        "stiffness": 50.0,
+        "rest_length": 3.0,
+        "damping": 0.0,
+        "anchor_a": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "anchor_b": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    ]
+  },
+  "controls": [
+    {
+      "bind": "bodies.bob.mass_kg",
+      "label": "Mass m",
+      "unit": "kg",
+      "min": 0.5,
+      "max": 20,
+      "step": 0.1,
+      "options": null
+    },
+    {
+      "bind": "joints.spring.stiffness",
+      "label": "Spring constant k",
+      "unit": "N/m",
+      "min": 5,
+      "max": 300,
+      "step": 1,
+      "options": null
+    },
+    {
+      "bind": "joints.spring.rest_length",
+      "label": "Rest length",
+      "unit": "m",
+      "min": 1,
+      "max": 6,
+      "step": 0.1,
+      "options": null
+    },
+    {
+      "bind": "joints.spring.damping",
+      "label": "Damping",
+      "unit": "N·s/m",
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "options": null
+    }
+  ],
+  "readouts": [
+    {
+      "label": "Height",
+      "quantity": "height",
+      "body": "bob",
+      "unit": "m"
+    },
+    {
+      "label": "Speed",
+      "quantity": "speed",
+      "body": "bob",
+      "unit": "m/s"
+    },
+    {
+      "label": "Kinetic energy",
+      "quantity": "kinetic_energy",
+      "body": "bob",
+      "unit": "J"
+    }
+  ],
+  "expected_physics": {
+    "law": "shm_period",
+    "params": [
+      {
+        "name": "mass",
+        "path": "bodies.bob.mass_kg"
+      },
+      {
+        "name": "stiffness",
+        "path": "joints.spring.stiffness"
+      }
+    ],
+    "tolerance": 0.05,
+    "prediction": "T = 2π√(m/k) = 2π√(2/50) = 1.257 s, independent of amplitude."
+  }
+}

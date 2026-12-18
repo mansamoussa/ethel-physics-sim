@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "title": "Orbit under an inverse-square attraction",
+  "explanation": "A planet is held in orbit by a single central force, $\\vec{F} = -\\dfrac{\\mu m}{r^{2}}\\hat{r}$, directed at the star. There is no surface gravity here — `gravity` is zero and the force field is the only thing acting, which is what makes the path close on itself instead of falling.\n\nThe star's parameter is $\\mu = GM = 24\\,\\mathrm{m^3/s^2}$. At the starting radius $r_0 = 8\\,\\mathrm{m}$ a circular orbit would need $v_c = \\sqrt{\\mu/r_0} = 1.73\\,\\mathrm{m/s}$; the planet is launched at $1.88\\,\\mathrm{m/s}$, slightly faster, so it leaves from the *near* point of a gentle ellipse ($e = 0.18$) and the period follows Kepler's third law, $T = 2\\pi\\sqrt{a^{3}/\\mu}$.\n\nMove the launch speed: below $v_c = 1.73\\,\\mathrm{m/s}$ the start becomes the *far* point instead and the planet falls inward; at $v_c$ the orbit is a circle. Changing the planet's mass does nothing at all to the period — the force is proportional to the mass it accelerates, so the mass cancels, exactly as it does for a falling body.\n\nThe scale is chosen so the orbit can be watched: the real Earth–Sun system has the same physics with $\\mu = 1.33\\times10^{20}\\,\\mathrm{m^3/s^2}$ and a period of a year.",
+  "scene": {
+    "gravity": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "bodies": [
+      {
+        "id": "star",
+        "type": "fixed",
+        "shape": {
+          "kind": "sphere",
+          "half_extents": null,
+          "radius": 0.9,
+          "height": null
+        },
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "linear_velocity": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "mass_kg": null,
+        "material": {
+          "name": "custom",
+          "mu_s": 0.0,
+          "mu_k": 0.0,
+          "restitution": 0.0
+        },
+        "color": "#ffb000",
+        "rests_on": null,
+        "pivot": null,
+        "attachments": []
+      },
+      {
+        "id": "planet",
+        "type": "dynamic",
+        "shape": {
+          "kind": "sphere",
+          "half_extents": null,
+          "radius": 0.35,
+          "height": null
+        },
+        "position": {
+          "x": 8.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "linear_velocity": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.88
+        },
+        "mass_kg": 1.0,
+        "material": {
+          "name": "custom",
+          "mu_s": 0.0,
+          "mu_k": 0.0,
+          "restitution": 0.0
+        },
+        "color": "#1677d2",
+        "rests_on": null,
+        "pivot": null,
+        "attachments": []
+      }
+    ],
+    "joints": [],
+    "force_fields": [
+      {
+        "id": "star_gravity",
+        "kind": "point_gravity",
+        "source": "star",
+        "mu": 24.0,
+        "affects": [
+          "planet"
+        ]
+      }
+    ],
+    "ground": false,
+    "ground_material": {
+      "name": "custom",
+      "mu_s": 0.0,
+      "mu_k": 0.0,
+      "restitution": 0.0
+    },
+    "camera": {
+      "position": {
+        "x": 0.0,
+        "y": 22.0,
+        "z": 16.0
+      },
+      "target": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "fov": 55.0
+    }
+  },
+  "controls": [
+    {
+      "bind": "bodies.planet.linear_velocity.z",
+      "label": "Launch speed",
+      "unit": "m/s",
+      "min": 1.5,
+      "max": 1.9,
+      "step": 0.02,
+      "options": null
+    },
+    {
+      "bind": "bodies.planet.position.x",
+      "label": "Starting radius",
+      "unit": "m",
+      "min": 7.0,
+      "max": 9.0,
+      "step": 0.25,
+      "options": null
+    },
+    {
+      "bind": "force_fields.star_gravity.mu",
+      "label": "Star mass (GM)",
+      "unit": "m³/s²",
+      "min": 22.0,
+      "max": 32.0,
+      "step": 0.5,
+      "options": null
+    },
+    {
+      "bind": "bodies.planet.mass_kg",
+      "label": "Planet mass",
+      "unit": "kg",
+      "min": 0.5,
+      "max": 5.0,
+      "step": 0.5,
+      "options": null
+    }
+  ],
+  "readouts": [
+    {
+      "label": "Orbital radius",
+      "quantity": "radius",
+      "body": "planet",
+      "unit": "m"
+    },
+    {
+      "label": "Orbital speed",
+      "quantity": "orbital_speed",
+      "body": "planet",
+      "unit": "m/s"
+    },
+    {
+      "label": "Kinetic energy",
+      "quantity": "kinetic_energy",
+      "body": "planet",
+      "unit": "J"
+    }
+  ],
+  "expected_physics": {
+    "law": "orbital_period",
+    "params": [
+      {
+        "name": "mu",
+        "path": "force_fields.star_gravity.mu"
+      },
+      {
+        "name": "r0",
+        "path": "bodies.planet.position.x"
+      },
+      {
+        "name": "v0",
+        "path": "bodies.planet.linear_velocity.z"
+      }
+    ],
+    "tolerance": 0.08,
+    "prediction": "T = 2*pi*sqrt(a^3/mu) = 38.950 s (a = 9.73 m, e = 0.178, mu = 24.0 m^3/s^2). At r0 = 8.00 m the circular speed is 1.73 m/s and v0 = 1.88 m/s, so the orbit is an ellipse from 8.00 m to 11.47 m."
+  },
+  "duration_s": 77.9
+}

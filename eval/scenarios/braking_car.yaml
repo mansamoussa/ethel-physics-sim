@@ -1,0 +1,24 @@
+# Kinematics group: uniformly decelerated motion to a stop.
+
+name: braking_car
+group: kinematics
+law: uniform_acceleration
+tolerance: 0.03
+
+prompts:
+  - "A car at 25 m/s brakes at 5 m/s squared. Simulate how long and how far it takes to stop"
+  - "Show a train slowing down uniformly to a stop, with its stopping time and distance"
+  - "Simulate how a car's braking distance changes with its speed at a constant deceleration"
+
+expected_controls:
+  - match: linear_velocity
+    label: initial speed
+  - match: acceleration
+    label: braking deceleration
+
+expected_readouts:
+  - distance
+  - time
+
+check:
+  after_s: 8.0

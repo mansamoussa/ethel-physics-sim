@@ -1,0 +1,36 @@
+# RQ2 scenario: Coulomb friction on an inclined plane.
+#
+# `prompts` are phrased the way a student would ask, not the way a schema would.
+# Several per scenario, because a strategy that only works on one phrasing has
+# not solved the problem.
+
+name: inclined_plane
+law: coulomb_friction
+tolerance: 0.05
+
+prompts:
+  - "Show me what happens to a steel box on a 30 degree wooden ramp"
+  - "Can I see a block sliding down an inclined plane?"
+  - "I want to see how the ramp angle changes whether a box slides or not"
+
+# Parameters a student asking this question would expect to be able to change.
+# Scored by matching against the dotted paths in `spec.controls`.
+expected_controls:
+  - match: rotation_deg
+    label: ramp angle
+  - match: mass_kg
+    label: mass
+  - match: mu_s
+    label: static friction
+
+# Readouts worth exposing. Absence is not scored as failure; presence of at
+# least one is, since a simulation with no numbers cannot be checked.
+expected_readouts:
+  - speed
+
+# Measured after the physics has run; compared with `analytic.inclined_plane`.
+check:
+  after_s: 3.0
+  # The box must be moving, since tan(30 deg) = 0.577 > mu_s for any realistic
+  # steel-on-wood coefficient.
+  expect_motion: true

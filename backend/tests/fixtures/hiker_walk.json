@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "title": "A hiker walks 300 m east, then 400 m north",
+  "explanation": "The hiker walks $300\\,\\mathrm{m}$ east and then $400\\,\\mathrm{m}$ north. The distance walked adds the legs, $700\\,\\mathrm{m}$; the displacement is the straight line from start to finish, $\\sqrt{300^2+400^2} = 500\\,\\mathrm{m}$ at $53.1^\\circ$ north of east. The walking speed is only for display.",
+  "scene": {
+    "gravity": {"x": 0, "y": -9.81, "z": 0},
+    "ground": true,
+    "ground_material": {"name": "wood", "mu_s": 0.5, "mu_k": 0.4, "restitution": 0.0},
+    "camera": {"position": {"x": 0, "y": 600, "z": 0}, "target": {"x": 0, "y": 0, "z": 0}, "fov": 50, "view": "top"},
+    "bodies": [
+      {"id": "hiker", "type": "kinematic", "shape": {"kind": "sphere", "radius": 8},
+       "position": {"x": 0, "y": 8, "z": 0}, "rotation_deg": {"x": 0, "y": 0, "z": 0},
+       "linear_velocity": {"x": 0, "y": 0, "z": 0}, "mass_kg": null,
+       "material": {"name": "wood", "mu_s": 0.5, "mu_k": 0.4, "restitution": 0.0},
+       "color": "#2563eb", "rests_on": null, "pivot": null, "attachments": [],
+       "motion": {"kind": "path", "legs": [{"x": 300, "y": 0, "z": 0}, {"x": 0, "y": 0, "z": -400}], "speed": 140, "acceleration": null, "stop_at_rest": false}}
+    ],
+    "joints": [], "force_fields": [], "fluid_regions": []
+  },
+  "controls": [
+    {"bind": "bodies.hiker.motion.legs.0.east", "label": "East leg", "unit": "m", "min": 100, "max": 800, "step": 10, "options": null},
+    {"bind": "bodies.hiker.motion.legs.1.north", "label": "North leg", "unit": "m", "min": 100, "max": 800, "step": 10, "options": null}
+  ],
+  "readouts": [
+    {"label": "Distance walked", "quantity": "path_length", "body": "hiker", "unit": "m", "at": "rest", "other": null, "plane": "xz"},
+    {"label": "Displacement", "quantity": "distance", "body": "hiker", "unit": "m", "at": "rest", "other": null, "plane": "xz"},
+    {"label": "Angle north of east", "quantity": "heading_deg", "body": "hiker", "unit": "°", "at": "rest", "other": null, "plane": "xz"}
+  ],
+  "expected_physics": {"law": "path_motion", "params": [], "tolerance": 0.02, "prediction": null, "bodies": ["hiker"]},
+  "more_physics": [],
+  "duration_s": 8
+}

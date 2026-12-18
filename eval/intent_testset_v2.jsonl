@@ -1,0 +1,116 @@
+{"text": "Show me what happens to a box on a steeper ramp", "label": "simulation", "group": "prototypical"}
+{"text": "Can I see two balls colliding?", "label": "simulation", "group": "prototypical"}
+{"text": "Visualise a pendulum swinging", "label": "simulation", "group": "prototypical"}
+{"text": "Animate projectile motion at 30, 45 and 60 degrees", "label": "simulation", "group": "prototypical"}
+{"text": "I want to watch a block slide down an inclined plane", "label": "simulation", "group": "prototypical"}
+{"text": "Demonstrate how the spring constant changes the oscillation", "label": "simulation", "group": "prototypical"}
+{"text": "Let me play with the mass and see what happens to the acceleration", "label": "simulation", "group": "prototypical"}
+{"text": "Simulate a ball bouncing on a hard floor", "label": "simulation", "group": "prototypical"}
+{"text": "Can you show me an interactive model of momentum conservation?", "label": "simulation", "group": "prototypical"}
+{"text": "What would it look like if gravity were half as strong?", "label": "simulation", "group": "prototypical"}
+{"text": "Draw me a moving picture of a cart on a frictionless track", "label": "simulation", "group": "prototypical"}
+{"text": "run a simulation of two carts colliding inelastically", "label": "simulation", "group": "prototypical"}
+{"text": "I'd like to see the trajectory change as I vary the launch angle", "label": "simulation", "group": "prototypical"}
+{"text": "Model a mass hanging from a spring", "label": "simulation", "group": "prototypical"}
+{"text": "Show the effect of friction on a sliding object", "label": "simulation", "group": "prototypical"}
+{"text": "Give me a practice problem about friction", "label": "exercise", "group": "prototypical"}
+{"text": "Quiz me on conservation of momentum", "label": "exercise", "group": "prototypical"}
+{"text": "I want an exercise on projectile motion to solve myself", "label": "exercise", "group": "prototypical"}
+{"text": "Can you write a problem like the one in last year's exam?", "label": "exercise", "group": "prototypical"}
+{"text": "Set me a question on Newton's second law", "label": "exercise", "group": "prototypical"}
+{"text": "Give me three practice questions about inclined planes", "label": "exercise", "group": "prototypical"}
+{"text": "I need homework-style problems on collisions", "label": "exercise", "group": "prototypical"}
+{"text": "Test my understanding of simple harmonic motion", "label": "exercise", "group": "prototypical"}
+{"text": "What is Newton's first law?", "label": "chat", "group": "prototypical"}
+{"text": "Explain the difference between static and kinetic friction", "label": "chat", "group": "prototypical"}
+{"text": "Why does the mass cancel out in the acceleration formula?", "label": "chat", "group": "prototypical"}
+{"text": "Derive the range equation for projectile motion", "label": "chat", "group": "prototypical"}
+{"text": "When is the midterm exam?", "label": "chat", "group": "prototypical"}
+{"text": "What are the units of the spring constant?", "label": "chat", "group": "prototypical"}
+{"text": "Is momentum conserved in an inelastic collision?", "label": "chat", "group": "prototypical"}
+{"text": "How do I calculate the normal force on a slope?", "label": "chat", "group": "prototypical"}
+{"text": "Can you explain what a coefficient of restitution means?", "label": "chat", "group": "prototypical"}
+{"text": "I don't understand why the box doesn't slide", "label": "chat", "group": "prototypical"}
+{"text": "What chapter covers rotational dynamics?", "label": "chat", "group": "prototypical"}
+{"text": "Summarise the key formulas for this week's lecture", "label": "chat", "group": "prototypical"}
+{"text": "Thanks, that was helpful!", "label": "chat", "group": "prototypical"}
+{"text": "Show me the derivation of T = 2 pi sqrt(m/k)", "label": "chat", "group": "prototypical"}
+{"text": "Show me the formula for kinetic energy", "label": "chat", "group": "prototypical"}
+{"text": "Can you show me how to solve this step by step?", "label": "chat", "group": "prototypical"}
+{"text": "Show me an example calculation with numbers", "label": "chat", "group": "prototypical"}
+{"text": "Illustrate the difference between mass and weight", "label": "chat", "group": "prototypical"}
+{"text": "Walk me through how to draw a free body diagram", "label": "chat", "group": "prototypical"}
+{"text": "What does it mean when they say a surface is frictionless?", "label": "chat", "group": "prototypical"}
+{"text": "My answer was 3.2 m/s but the solution says 4.1, where did I go wrong?", "label": "chat", "group": "prototypical"}
+{"text": "Is this course graded on a curve?", "label": "chat", "group": "prototypical"}
+{"text": "What happens if I double the mass on the ramp?", "label": "simulation", "group": "implicit_request"}
+{"text": "I want to try different angles and see which one makes it slide", "label": "simulation", "group": "implicit_request"}
+{"text": "Is there a way to play with the friction and watch what changes?", "label": "simulation", "group": "implicit_request"}
+{"text": "What would a 45 degree slope look like?", "label": "simulation", "group": "implicit_request"}
+{"text": "Can I change the spring constant and watch the period change?", "label": "simulation", "group": "implicit_request"}
+{"text": "I'd rather watch this happen than read about it", "label": "simulation", "group": "implicit_request"}
+{"text": "Put a heavier block on the incline and run it", "label": "simulation", "group": "implicit_request"}
+{"text": "Let me experiment with the launch angle myself", "label": "simulation", "group": "implicit_request"}
+{"text": "Make a scene where the box only just fails to slide", "label": "simulation", "group": "implicit_request"}
+{"text": "I learn better by watching things move — can we do that here?", "label": "simulation", "group": "implicit_request"}
+{"text": "What about with more friction?", "label": "simulation", "group": "followup", "history": [{"role": "user", "content": "Show me a box sliding down a wooden ramp"}, {"role": "assistant", "content": "Here is a steel box on a 30° wooden ramp. With μs = 0.30 and μk = 0.20, tan 30° = 0.58 exceeds μs, so the box slides and accelerates at a = g(sin θ − μk cos θ) ≈ 3.2 m/s². Use the sliders to change the angle and the friction."}]}
+{"text": "Now try it with a steeper slope", "label": "simulation", "group": "followup", "history": [{"role": "user", "content": "Show me a box sliding down a wooden ramp"}, {"role": "assistant", "content": "Here is a steel box on a 30° wooden ramp. With μs = 0.30 and μk = 0.20, tan 30° = 0.58 exceeds μs, so the box slides and accelerates at a = g(sin θ − μk cos θ) ≈ 3.2 m/s². Use the sliders to change the angle and the friction."}, {"role": "user", "content": "What about with more friction?"}, {"role": "assistant", "content": "Same ramp with μs = 0.70 and μk = 0.55. Now tan 30° = 0.58 is below μs, so the box stays at rest: static friction holds it. Raise the angle until tan θ exceeds μs to see it start sliding."}]}
+{"text": "And if the surface were ice?", "label": "simulation", "group": "followup", "history": [{"role": "user", "content": "Show me a box sliding down a wooden ramp"}, {"role": "assistant", "content": "Here is a steel box on a 30° wooden ramp. With μs = 0.30 and μk = 0.20, tan 30° = 0.58 exceeds μs, so the box slides and accelerates at a = g(sin θ − μk cos θ) ≈ 3.2 m/s². Use the sliders to change the angle and the friction."}, {"role": "user", "content": "What about with more friction?"}, {"role": "assistant", "content": "Same ramp with μs = 0.70 and μk = 0.55. Now tan 30° = 0.58 is below μs, so the box stays at rest: static friction holds it. Raise the angle until tan θ exceeds μs to see it start sliding."}, {"role": "user", "content": "Now try it with a steeper slope"}, {"role": "assistant", "content": "The ramp is now at 45°, with the same friction (μs = 0.70). tan 45° = 1.0 exceeds μs, so the box slides again, accelerating at about 2.1 m/s²."}]}
+{"text": "Same thing but with a heavier ball", "label": "simulation", "group": "followup", "history": [{"role": "user", "content": "Simulate a ball dropped onto the floor"}, {"role": "assistant", "content": "A 0.5 kg rubber ball is dropped from 2 m. It hits the floor at about 6.3 m/s and bounces back to 1.3 m, since the coefficient of restitution e = 0.8 keeps e² = 64% of the height. Change the drop height or e with the sliders."}]}
+{"text": "Can you make it bouncier?", "label": "simulation", "group": "followup", "history": [{"role": "user", "content": "Simulate a ball dropped onto the floor"}, {"role": "assistant", "content": "A 0.5 kg rubber ball is dropped from 2 m. It hits the floor at about 6.3 m/s and bounces back to 1.3 m, since the coefficient of restitution e = 0.8 keeps e² = 64% of the height. Change the drop height or e with the sliders."}, {"role": "user", "content": "Same thing but with a heavier ball"}, {"role": "assistant", "content": "Now a 5 kg ball from the same 2 m. It falls exactly like the light one, reaching the floor at 6.3 m/s after 0.64 s: without air resistance, mass does not change the fall. It rebounds to 1.3 m as before, because e is unchanged."}]}
+{"text": "Try that again with Moon gravity", "label": "simulation", "group": "followup", "history": [{"role": "user", "content": "Simulate a ball dropped onto the floor"}, {"role": "assistant", "content": "A 0.5 kg rubber ball is dropped from 2 m. It hits the floor at about 6.3 m/s and bounces back to 1.3 m, since the coefficient of restitution e = 0.8 keeps e² = 64% of the height. Change the drop height or e with the sliders."}, {"role": "user", "content": "Same thing but with a heavier ball"}, {"role": "assistant", "content": "Now a 5 kg ball from the same 2 m. It falls exactly like the light one, reaching the floor at 6.3 m/s after 0.64 s: without air resistance, mass does not change the fall. It rebounds to 1.3 m as before, because e is unchanged."}, {"role": "user", "content": "Can you make it bouncier?"}, {"role": "assistant", "content": "Restitution raised to e = 0.95: the 5 kg ball now rebounds to about 1.8 m and keeps bouncing much longer, each bounce reaching 90% of the previous height."}]}
+{"text": "Can you show me how friction works?", "label": "simulation", "group": "vague_topic"}
+{"text": "Show me how springs behave", "label": "simulation", "group": "vague_topic"}
+{"text": "I'd like to see momentum conservation", "label": "simulation", "group": "vague_topic"}
+{"text": "Can you demonstrate projectile motion?", "label": "simulation", "group": "vague_topic"}
+{"text": "Show me an inclined plane", "label": "simulation", "group": "vague_topic"}
+{"text": "Explain projectile motion and show me an example I can play with", "label": "simulation", "group": "multi_intent"}
+{"text": "I need to understand friction - explain it and then let me try it", "label": "simulation", "group": "multi_intent"}
+{"text": "Define momentum for me, then show it happening", "label": "simulation", "group": "multi_intent"}
+{"text": "Give me the formula and a demo", "label": "simulation", "group": "multi_intent"}
+{"text": "Can you show me the derivation of the range equation?", "label": "chat", "group": "show_means_explain"}
+{"text": "Show me why the mass cancels out", "label": "chat", "group": "show_means_explain"}
+{"text": "Show me the units of the spring constant", "label": "chat", "group": "show_means_explain"}
+{"text": "Walk me through the algebra step by step", "label": "chat", "group": "show_means_explain"}
+{"text": "Show me an example calculation", "label": "chat", "group": "show_means_explain"}
+{"text": "Show me the difference between elastic and inelastic in a table", "label": "chat", "group": "show_means_explain"}
+{"text": "Draw a free body diagram for a block on an incline", "label": "visualization", "group": "visual_but_not_sim"}
+{"text": "What does the velocity-time graph look like?", "label": "visualization", "group": "visual_but_not_sim"}
+{"text": "Describe what I would see if I dropped two balls of different mass", "label": "chat", "group": "visual_but_not_sim"}
+{"text": "Sketch the trajectory on paper for me", "label": "visualization", "group": "visual_but_not_sim"}
+{"text": "What shape is the path of a projectile?", "label": "chat", "group": "visual_but_not_sim"}
+{"text": "Just explain it in words, no simulation please", "label": "chat", "group": "negation"}
+{"text": "Don't show me an animation, I want the theory", "label": "chat", "group": "negation"}
+{"text": "No need for a demo, just the equation", "label": "chat", "group": "negation"}
+{"text": "Skip the visuals and give me the derivation", "label": "chat", "group": "negation"}
+{"text": "Give me a problem where a block slides down a ramp", "label": "exercise", "group": "exercise_lookalike"}
+{"text": "Set me a question about two colliding carts", "label": "exercise", "group": "exercise_lookalike"}
+{"text": "Can you test me on the inclined plane?", "label": "exercise", "group": "exercise_lookalike"}
+{"text": "Make an exercise where I calculate the range", "label": "exercise", "group": "exercise_lookalike"}
+{"text": "I want to practise spring problems", "label": "exercise", "group": "exercise_lookalike"}
+{"text": "Give me something to solve about momentum", "label": "exercise", "group": "exercise_lookalike"}
+{"text": "Show me how to write this equation in LaTeX", "label": "chat", "group": "out_of_domain"}
+{"text": "Can you show me your sources?", "label": "chat", "group": "out_of_domain"}
+{"text": "How do I export this to my report?", "label": "chat", "group": "out_of_domain"}
+{"text": "Show me the course schedule", "label": "chat", "group": "out_of_domain"}
+{"text": "When is the assignment due?", "label": "chat", "group": "out_of_domain"}
+{"text": "How did you build that simulation?", "label": "chat", "group": "about_the_tool"}
+{"text": "What physics engine are you using?", "label": "chat", "group": "about_the_tool"}
+{"text": "Can I download the simulation you just made?", "label": "chat", "group": "about_the_tool"}
+{"text": "Why did the last simulation fail?", "label": "chat", "group": "about_the_tool"}
+{"text": "thanks!", "label": "chat", "group": "low_information"}
+{"text": "can you help me?", "label": "chat", "group": "low_information"}
+{"text": "I don't understand", "label": "chat", "group": "low_information"}
+{"text": "hmm, not sure I follow", "label": "chat", "group": "low_information"}
+{"text": "Plot position against time for a ball falling from 20 m", "label": "visualization", "group": "visualization_prototypical"}
+{"text": "Can you make a graph of kinetic energy versus height for a falling ball?", "label": "visualization", "group": "visualization_prototypical"}
+{"text": "Draw a diagram of the forces on a car going around a banked curve", "label": "visualization", "group": "visualization_prototypical"}
+{"text": "Show me a graph of the spring force as a function of extension", "label": "visualization", "group": "visualization_prototypical"}
+{"text": "Make an image of the electric field lines around a dipole", "label": "visualization", "group": "visualization_prototypical"}
+{"text": "Plot the range of a projectile against launch angle", "label": "visualization", "group": "visualization_prototypical"}
+{"text": "Animate the ball falling instead of just plotting it", "label": "simulation", "group": "plot_vs_sim"}
+{"text": "I don't want a graph, I want to watch the block slide down the ramp", "label": "simulation", "group": "plot_vs_sim"}
+{"text": "Can I see the pendulum swinging and change its length?", "label": "simulation", "group": "plot_vs_sim"}
+{"text": "Just give me a static diagram of the pendulum, no animation", "label": "visualization", "group": "plot_vs_sim"}
+{"text": "Visualize how the velocity of a projectile changes over time as a graph", "label": "visualization", "group": "plot_vs_sim"}
+{"text": "Visualize two carts colliding on an air track", "label": "simulation", "group": "plot_vs_sim"}

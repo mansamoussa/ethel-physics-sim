@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowImportingTsExtensions": false,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+
+    // Vite's ambient types, for `import.meta.env` — without them `npm run
+    // typecheck` fails on the build tag in `ChatPage.tsx`, in CI rather than
+    // locally, since `vite build` never typechecks that expression itself.
+    "types": ["vite/client"],
+
+    // No `baseUrl`: it is deprecated in TypeScript 6 and removed in 7. Since
+    // TS 4.1 `paths` resolves relative to this file's directory on its own,
+    // so the alias works unchanged. Keep it in step with the matching alias in
+    // `vite.config.ts`, which is what actually resolves `@/…` at build time.
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src"]
+}

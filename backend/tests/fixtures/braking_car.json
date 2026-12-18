@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "title": "A car brakes to a stop",
+  "explanation": "The car moves at $20\\,\\mathrm{m/s}$ and brakes at $4\\,\\mathrm{m/s^2}$. It stops after $t = v_0/a = 5\\,\\mathrm{s}$, having covered $v_0^2/(2a) = 50\\,\\mathrm{m}$.",
+  "scene": {
+    "gravity": {"x": 0, "y": -9.81, "z": 0},
+    "ground": true,
+    "ground_material": {"name": "wood", "mu_s": 0.5, "mu_k": 0.4, "restitution": 0.0},
+    "camera": {"position": {"x": 25, "y": 5, "z": 40}, "target": {"x": 25, "y": 0, "z": 0}, "fov": 50, "view": "side"},
+    "bodies": [
+      {"id": "car", "type": "kinematic", "shape": {"kind": "box", "half_extents": {"x": 2, "y": 0.75, "z": 1}},
+       "position": {"x": 0, "y": 0.75, "z": 0}, "rotation_deg": {"x": 0, "y": 0, "z": 0},
+       "linear_velocity": {"x": 20, "y": 0, "z": 0}, "mass_kg": null,
+       "material": {"name": "wood", "mu_s": 0.5, "mu_k": 0.4, "restitution": 0.0},
+       "color": "#dc2626", "rests_on": null, "pivot": null, "attachments": [],
+       "motion": {"kind": "uniform", "legs": [], "speed": null, "acceleration": {"x": -4, "y": 0, "z": 0}, "stop_at_rest": true}}
+    ],
+    "joints": [], "force_fields": [], "fluid_regions": []
+  },
+  "controls": [
+    {"bind": "bodies.car.linear_velocity.x", "label": "Initial speed", "unit": "m/s", "min": 5, "max": 30, "step": 1, "options": null},
+    {"bind": "bodies.car.motion.acceleration.x", "label": "Acceleration (negative brakes)", "unit": "m/s²", "min": -8, "max": -1, "step": 0.5, "options": null}
+  ],
+  "readouts": [
+    {"label": "Speed", "quantity": "speed", "body": "car", "unit": "m/s", "at": "live", "other": null, "plane": "xy"},
+    {"label": "Stopping distance", "quantity": "distance", "body": "car", "unit": "m", "at": "rest", "other": null, "plane": "xy"},
+    {"label": "Stopping time", "quantity": "time", "body": "car", "unit": "s", "at": "rest", "other": null, "plane": "xy"}
+  ],
+  "expected_physics": {"law": "uniform_acceleration", "params": [], "tolerance": 0.03, "prediction": null, "bodies": ["car"]},
+  "more_physics": [],
+  "duration_s": 8
+}

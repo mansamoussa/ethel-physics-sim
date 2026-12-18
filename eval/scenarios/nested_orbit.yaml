@@ -1,0 +1,43 @@
+# RQ2 held-out scenario: superposed central forces — a moon around a planet
+# around a star.
+#
+# The follow-up that broke the first orbit capability. Asked to add the Moon to
+# a working Earth-Sun scene, the generator produced a *correct* spec — the Sun
+# pulling both bodies, the Earth pulling the Moon, both orbits circular to four
+# figures — and the validator rejected it, because a rule written for the
+# one-planet case demanded that the centre of an attraction be `fixed`. Told to
+# repair, the model dropped the solar orbit and pinned the Earth in place, and
+# the fidelity judge then correctly reported that the scene no longer answered
+# the question.
+#
+# That is the same failure as the original pendulum trace: a validator rule
+# written for the simple case driving the model away from the right answer. It
+# is here so it cannot happen a third time silently.
+
+name: nested_orbit
+law: orbital_period
+tolerance: 0.1
+held_out: true
+expressible: true
+
+prompts:
+  - "Can you show the Moon orbiting the Earth while the Earth orbits the Sun?"
+  - "Add a moon going around the planet"
+  - "Simulate a star, a planet and the planet's moon all at once"
+
+expected_controls:
+  - match: mu
+    label: planet mass
+  - match: linear_velocity
+    label: moon launch speed
+
+expected_readouts:
+  - radius
+  - orbital_speed
+
+check:
+  # The moon's period is only ~5 s, but the planet's is ~28 s. Long enough to
+  # see the moon complete several orbits while the planet carries it around —
+  # which is the thing being demonstrated, and is invisible in a 3 s window.
+  after_s: 15.0
+  expect_motion: true

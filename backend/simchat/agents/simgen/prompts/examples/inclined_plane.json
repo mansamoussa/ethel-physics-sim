@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "title": "Steel box on a wooden ramp",
+  "explanation": "A block rests on an inclined plane. It begins to slide only when the slope is steep enough to overcome static friction, that is when $\\tan\\theta > \\mu_s$. Once moving, it accelerates down the slope at $a = g(\\sin\\theta - \\mu_k\\cos\\theta)$.\n\nHere $\\theta = 20°$ and $\\mu_s = 0.30$ for steel on wood, so $\\tan 20° = 0.364 > 0.30$ and the box slides. Notice that the mass does not appear in the acceleration formula — it cancels out of $ma = mg(\\sin\\theta - \\mu_k\\cos\\theta)$. Try changing the mass and watch the acceleration stay the same.",
+  "duration_s": 6.0,
+  "scene": {
+    "gravity": {
+      "x": 0,
+      "y": -9.81,
+      "z": 0
+    },
+    "ground": true,
+    "ground_material": {
+      "name": "wood",
+      "mu_s": 0.5,
+      "mu_k": 0.4,
+      "restitution": 0.0
+    },
+    "camera": {
+      "position": {
+        "x": 2,
+        "y": 6,
+        "z": 14
+      },
+      "target": {
+        "x": 3,
+        "y": 2,
+        "z": 0
+      },
+      "fov": 60
+    },
+    "bodies": [
+      {
+        "id": "ramp",
+        "type": "fixed",
+        "shape": {
+          "kind": "box",
+          "half_extents": {
+            "x": 5.0,
+            "y": 0.2,
+            "z": 3.0
+          }
+        },
+        "position": {
+          "x": 4.7699,
+          "y": 1.898,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -20.0
+        },
+        "linear_velocity": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mass_kg": null,
+        "material": {
+          "name": "wood",
+          "mu_s": 0.3,
+          "mu_k": 0.2,
+          "restitution": 0.0
+        },
+        "color": "#8b4513",
+        "rests_on": null,
+        "pivot": {
+          "corner": {
+            "x": 1,
+            "y": -1,
+            "z": 0
+          },
+          "at": {
+            "x": 9.4,
+            "y": 0.0,
+            "z": 0.0
+          }
+        }
+      },
+      {
+        "id": "box",
+        "type": "dynamic",
+        "shape": {
+          "kind": "box",
+          "half_extents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          }
+        },
+        "position": {
+          "x": 2.1903,
+          "y": 3.5819,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -20.0
+        },
+        "linear_velocity": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mass_kg": 2.0,
+        "material": {
+          "name": "steel",
+          "mu_s": 0.3,
+          "mu_k": 0.2,
+          "restitution": 0.0
+        },
+        "color": "#0077ff",
+        "rests_on": {
+          "body": "ramp",
+          "along": -3.0,
+          "lateral": 0.0,
+          "gap": 0.0
+        },
+        "pivot": null
+      }
+    ],
+    "joints": []
+  },
+  "controls": [
+    {
+      "bind": "bodies.ramp.rotation_deg.z",
+      "label": "Ramp angle",
+      "unit": "°",
+      "min": -60,
+      "max": 0,
+      "step": 0.5,
+      "options": null
+    },
+    {
+      "bind": "bodies.box.mass_kg",
+      "label": "Box mass",
+      "unit": "kg",
+      "min": 0.5,
+      "max": 50,
+      "step": 0.5,
+      "options": null
+    },
+    {
+      "bind": "bodies.box.material.mu_s",
+      "label": "Static friction μs",
+      "unit": null,
+      "min": 0.05,
+      "max": 1.2,
+      "step": 0.01,
+      "options": null
+    },
+    {
+      "bind": "bodies.box.material.mu_k",
+      "label": "Kinetic friction μk",
+      "unit": null,
+      "min": 0.05,
+      "max": 1.2,
+      "step": 0.01,
+      "options": null
+    }
+  ],
+  "readouts": [
+    {
+      "label": "Box speed",
+      "quantity": "speed",
+      "body": "box",
+      "unit": "m/s"
+    },
+    {
+      "label": "Height",
+      "quantity": "height",
+      "body": "box",
+      "unit": "m"
+    }
+  ],
+  "expected_physics": {
+    "law": "coulomb_friction",
+    "params": [
+      {
+        "name": "theta_deg",
+        "path": "bodies.ramp.rotation_deg.z"
+      },
+      {
+        "name": "mu_s",
+        "path": "bodies.box.material.mu_s"
+      },
+      {
+        "name": "mu_k",
+        "path": "bodies.box.material.mu_k"
+      }
+    ],
+    "tolerance": 0.05,
+    "prediction": "tan(20°) = 0.364 > μs = 0.30, so the box slides down at a = 1.51 m/s²."
+  }
+}

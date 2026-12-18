@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "title": "Projectile launched at 45°",
+  "explanation": "A ball is launched with speed $v_0$ at an angle $\\theta$ above the horizontal. Ignoring air resistance, the horizontal and vertical motions are independent: $x$ advances at a constant $v_0\\cos\\theta$ while $y$ is pulled down by gravity.\n\nFor launch and landing at the same height, the range is $R = \\dfrac{v_0^2\\sin 2\\theta}{g}$. With $v_0 = 12$ m/s and $\\theta = 45°$ that gives $R = 14.68$ m. The range is greatest at 45°: try moving the angle either side of it and watch the distance fall off symmetrically.",
+  "duration_s": 5.0,
+  "scene": {
+    "gravity": {
+      "x": 0,
+      "y": -9.81,
+      "z": 0
+    },
+    "ground": true,
+    "ground_material": {
+      "name": "wood",
+      "mu_s": 0.5,
+      "mu_k": 0.4,
+      "restitution": 0.0
+    },
+    "camera": {
+      "position": {
+        "x": 7,
+        "y": 6,
+        "z": 22
+      },
+      "target": {
+        "x": 7,
+        "y": 3,
+        "z": 0
+      },
+      "fov": 60
+    },
+    "bodies": [
+      {
+        "id": "projectile",
+        "type": "dynamic",
+        "shape": {
+          "kind": "sphere",
+          "radius": 0.3
+        },
+        "position": {
+          "x": 0,
+          "y": 0.3,
+          "z": 0
+        },
+        "rotation_deg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "linear_velocity": {
+          "x": 8.485,
+          "y": 8.485,
+          "z": 0
+        },
+        "mass_kg": 1.0,
+        "material": {
+          "name": "rubber",
+          "mu_s": 0.9,
+          "mu_k": 0.8,
+          "restitution": 0.0
+        },
+        "color": "#e5533d",
+        "rests_on": null,
+        "pivot": null
+      }
+    ],
+    "joints": []
+  },
+  "controls": [
+    {
+      "bind": "bodies.projectile.linear_velocity.x",
+      "label": "Horizontal velocity vₓ",
+      "unit": "m/s",
+      "min": 0,
+      "max": 30,
+      "step": 0.1,
+      "options": null
+    },
+    {
+      "bind": "bodies.projectile.linear_velocity.y",
+      "label": "Vertical velocity v_y",
+      "unit": "m/s",
+      "min": 0,
+      "max": 30,
+      "step": 0.1,
+      "options": null
+    },
+    {
+      "bind": "bodies.projectile.mass_kg",
+      "label": "Mass",
+      "unit": "kg",
+      "min": 0.1,
+      "max": 20,
+      "step": 0.1,
+      "options": null
+    },
+    {
+      "bind": "gravity.y",
+      "label": "Gravity",
+      "unit": "m/s²",
+      "min": -25,
+      "max": -1,
+      "step": 0.01,
+      "options": null
+    }
+  ],
+  "readouts": [
+    {
+      "label": "Horizontal distance",
+      "quantity": "position_x",
+      "body": "projectile",
+      "unit": "m"
+    },
+    {
+      "label": "Height",
+      "quantity": "height",
+      "body": "projectile",
+      "unit": "m"
+    },
+    {
+      "label": "Speed",
+      "quantity": "speed",
+      "body": "projectile",
+      "unit": "m/s"
+    }
+  ],
+  "expected_physics": {
+    "law": "projectile_range",
+    "params": [
+      {
+        "name": "vx",
+        "path": "bodies.projectile.linear_velocity.x"
+      },
+      {
+        "name": "vy",
+        "path": "bodies.projectile.linear_velocity.y"
+      }
+    ],
+    "tolerance": 0.05,
+    "prediction": "R = v₀² sin(2θ)/g = 14.68 m with v₀ = 12 m/s at 45°."
+  }
+}

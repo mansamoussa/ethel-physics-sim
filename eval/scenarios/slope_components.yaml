@@ -1,0 +1,19 @@
+# Diagrams group: a vector resolved into components.
+
+name: slope_components
+group: diagrams
+law: components
+tolerance: 0.01
+
+prompts:
+  - "Draw the weight of a 10 kg block on a 30 degree slope resolved into components along and perpendicular to the slope"
+  - "Show the horizontal and vertical components of a 50 N force at 40 degrees above the horizontal, and let me change the angle"
+  - "Diagram of a vector and its x and y components, with the angle adjustable"
+
+expected_controls:
+  - match: angle_deg
+    label: direction
+
+expected_readouts:
+  - x_component
+  - y_component

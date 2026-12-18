@@ -1,0 +1,23 @@
+# Diagrams group: a route's legs, their resultant, distance against displacement.
+#
+# The first prompt is a reviewer's request as written. It was classified as a
+# visualization and, with no handler for that, answered in chat with raw HTML.
+
+name: hiker_vectors
+group: diagrams
+law: path_vs_displacement
+tolerance: 0.01
+
+prompts:
+  - "I want a top-down diagram of a hiker walking east and then north, starting at the origin. Start with 300 m east and 400 m north, and let me change each distance from 100 to 800 m. Show the two legs, the straight displacement arrow from start to finish, total distance walked, displacement magnitude, and its angle north of east in degrees. Use the same scale on both axes. I only need the geometry, not a model of how fast the hiker walks."
+  - "Draw a diagram of a walk 5 km east and then 3 km north, with the displacement and its direction"
+  - "Make a vector diagram comparing distance walked and displacement for a route of two perpendicular legs"
+
+expected_controls:
+  - match: vectors
+    label: leg length
+
+expected_readouts:
+  - path_length
+  - magnitude
+  - angle_deg

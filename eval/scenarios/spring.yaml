@@ -1,0 +1,22 @@
+name: spring
+law: shm_period
+tolerance: 0.05
+
+prompts:
+  - "Visualise a mass oscillating on a spring"
+  - "Show me simple harmonic motion"
+  - "I want to play with the spring constant and see how the period changes"
+
+expected_controls:
+  - match: mass_kg
+    label: mass
+  - match: stiffness
+    label: spring constant
+
+expected_readouts:
+  - height
+  - speed
+
+check:
+  after_s: 6.0
+  expect_motion: true

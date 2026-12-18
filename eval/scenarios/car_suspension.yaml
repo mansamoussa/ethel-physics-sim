@@ -1,0 +1,31 @@
+# RQ2 held-out scenario: simple harmonic motion, as an engineering question.
+#
+# Same law as `spring`, but the spring is a car suspension rather than a lab
+# spring, and the mass is a quarter of a car. Two things make it harder than the
+# in-prompt version: the spring is vertical *and loaded*, so the model must not
+# confuse the static compression with the oscillation, and realistic values
+# (hundreds of kg, thousands of N/m) are far outside the example's range.
+
+name: car_suspension
+law: shm_period
+tolerance: 0.05
+held_out: true
+
+prompts:
+  - "Why does a car keep bouncing after it goes over a bump?"
+  - "Show me how stiff suspension changes how quickly a car settles"
+  - "What happens to the bounce if the car is carrying more weight?"
+
+expected_controls:
+  - match: mass_kg
+    label: load
+  - match: stiffness
+    label: spring rate
+
+expected_readouts:
+  - height
+  - speed
+
+check:
+  after_s: 6.0
+  expect_motion: true

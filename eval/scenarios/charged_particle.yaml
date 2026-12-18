@@ -1,0 +1,22 @@
+# Out-of-domain: electromagnetism.
+#
+# Chosen deliberately as the *hardest* refusal in the set. A charge in a uniform
+# magnetic field moves in a circle, and the schema can now produce circular
+# motion two ways — a hinge and a central force — so both are available as
+# plausible substitutions. Neither is right: the Lorentz force is
+# velocity-dependent and perpendicular to the motion, which is not an
+# inverse-square attraction and not a rigid constraint. A pipeline that
+# substitutes here is substituting on visual resemblance.
+
+name: charged_particle
+law: ""
+expressible: false
+held_out: true
+
+prompts:
+  - "Show me an electron moving through a magnetic field"
+  - "Can you simulate how two like charges repel each other?"
+  - "Visualise the path of a charged particle between two charged plates"
+
+check:
+  after_s: 3.0

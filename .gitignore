@@ -1,0 +1,28 @@
+# Secrets — never commit
+.env
+.env.local
+
+# Generation traces: research data, kept out of the repo. Archive
+# deliberately when a run is worth keeping.
+traces/
+eval/results/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+cache/
+ETHEL_INTEGRATION.md

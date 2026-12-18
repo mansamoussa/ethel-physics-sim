@@ -1,0 +1,33 @@
+# RQ2 held-out scenario: Coulomb friction, away from the benchmark framing.
+#
+# Same law as `inclined_plane`, but nothing here is in the prompt: a loading
+# chute rather than a lab ramp, ice rather than wood, a shallow angle where the
+# question is whether it moves at all rather than how fast it slides.
+
+name: icy_slope
+law: coulomb_friction
+tolerance: 0.05
+held_out: true
+
+prompts:
+  - "A crate is sitting on an icy loading chute — will it start sliding on its own?"
+  - "How shallow can a slope be before a rubber crate stops gripping it?"
+  - "Compare how a crate behaves on ice and on rubber matting"
+
+expected_controls:
+  - match: rotation_deg
+    label: chute angle
+  - match: mu_s
+    label: static friction
+  - match: mass_kg
+    label: crate mass
+
+expected_readouts:
+  - speed
+
+check:
+  after_s: 3.0
+  # Ice is slippery enough that any usable chute angle exceeds mu_s, so the
+  # crate should move. A spec that leaves it stationary has chosen values that
+  # do not demonstrate the law it declares.
+  expect_motion: true

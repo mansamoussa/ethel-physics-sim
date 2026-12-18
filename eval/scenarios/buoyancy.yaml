@@ -1,0 +1,42 @@
+# RQ2 held-out scenario: Archimedes' principle.
+#
+# This scenario has been on both sides of the line, which is the point of
+# keeping it. It began as `expressible: false` — the renderer had rigid bodies
+# and no fluid, so nothing it could build floated, and the correct answer was a
+# prose refusal naming the missing physics. The trace that established that is
+# `traces/generation-2026-09-05.jsonl`: the model built spring-supported blocks
+# as an analogy, said so in its own explanation, and the fidelity judge caught
+# it.
+#
+# It moved here when `fluid_regions` landed. That migration is the evidence the
+# capability is real, and it is the second one after `orbit` — which is what
+# turns "adding a physics family costs six coordinated files" from an anecdote
+# into a measurement.
+
+name: buoyancy
+law: archimedes
+tolerance: 0.08
+held_out: true
+expressible: true
+
+prompts:
+  - "Show me why a wooden block floats but a steel one sinks"
+  - "Can I see how deep a boat sits in the water as I load it?"
+  - "Simulate Archimedes' principle"
+
+expected_controls:
+  - match: mass_kg
+    label: block mass
+  - match: density
+    label: fluid density
+
+expected_readouts:
+  - submerged_fraction
+  - depth
+
+check:
+  # Long enough for the block to stop bobbing and settle at its waterline,
+  # which is the quantity being predicted. Read too early and a correct scene
+  # is scored against a block still on its way down.
+  after_s: 8.0
+  expect_motion: false

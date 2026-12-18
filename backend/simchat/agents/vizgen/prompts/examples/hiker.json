@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "title": "A hiker's route: distance walked against displacement",
+  "explanation": "The hiker walks $300\\,\\mathrm{m}$ east and then $400\\,\\mathrm{m}$ north. The **distance walked** adds the lengths of the two legs, $300 + 400 = 700\\,\\mathrm{m}$. The **displacement** is the single arrow from start to finish, the vector sum of the legs; its length is $\\sqrt{300^2 + 400^2} = 500\\,\\mathrm{m}$ and its direction is $\\arctan(400/300) = 53.1^\\circ$ north of east. Change either leg and watch the two differ: they are equal only when the hiker walks in a straight line.",
+  "axes": {
+    "x": {"label": "East", "unit": "m", "min": 0, "max": 900},
+    "y": {"label": "North", "unit": "m", "min": 0, "max": 900},
+    "equal_scale": true,
+    "grid": true
+  },
+  "points": [
+    {"id": "start", "x": 0, "y": 0, "label": "Start"}
+  ],
+  "vectors": [
+    {"id": "east", "kind": "components", "tail": "start", "dx": 300, "dy": 0, "magnitude": null, "angle_deg": null, "start": null, "end": null, "of": [], "label": "east leg", "color": "#2563eb", "dashed": false, "show_components": false, "show_magnitude": true},
+    {"id": "north", "kind": "components", "tail": "head:east", "dx": 0, "dy": 400, "magnitude": null, "angle_deg": null, "start": null, "end": null, "of": [], "label": "north leg", "color": "#2563eb", "dashed": false, "show_components": false, "show_magnitude": true},
+    {"id": "displacement", "kind": "sum", "tail": "start", "dx": null, "dy": null, "magnitude": null, "angle_deg": null, "start": null, "end": null, "of": ["east", "north"], "label": "displacement", "color": "#16a34a", "dashed": true, "show_components": false, "show_magnitude": true}
+  ],
+  "angles": [
+    {"id": "heading", "between": ["axis:x", "displacement"], "label": "θ"}
+  ],
+  "curves": [],
+  "controls": [
+    {"bind": "vectors.east.dx", "label": "East leg", "unit": "m", "min": 100, "max": 800, "step": 10, "options": null},
+    {"bind": "vectors.north.dy", "label": "North leg", "unit": "m", "min": 100, "max": 800, "step": 10, "options": null}
+  ],
+  "readouts": [
+    {"label": "Distance walked", "quantity": "path_length", "of": ["east", "north"], "at": null, "unit": "m"},
+    {"label": "Displacement", "quantity": "magnitude", "of": ["displacement"], "at": null, "unit": "m"},
+    {"label": "Angle north of east", "quantity": "angle_deg", "of": ["displacement"], "at": null, "unit": "°"}
+  ],
+  "expected_math": [
+    {"law": "path_vs_displacement", "of": ["east", "north"], "claimed": [
+      {"name": "path_length", "value": 700},
+      {"name": "displacement", "value": 500},
+      {"name": "angle_deg", "value": 53.13}
+    ], "tolerance": 0.01}
+  ]
+}

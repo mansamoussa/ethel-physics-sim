@@ -1,0 +1,22 @@
+name: projectile
+law: projectile_range
+tolerance: 0.05
+
+prompts:
+  - "Show me a projectile launched at 45 degrees"
+  - "Can I see how the launch angle changes how far a ball flies?"
+  - "Visualise projectile motion with air resistance ignored"
+
+expected_controls:
+  - match: linear_velocity
+    label: launch velocity
+  - match: gravity
+    label: gravity
+
+expected_readouts:
+  - position_x
+  - height
+
+check:
+  after_s: 3.0
+  expect_motion: true

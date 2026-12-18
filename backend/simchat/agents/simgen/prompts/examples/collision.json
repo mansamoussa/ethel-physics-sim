@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "title": "Elastic collision between two balls",
+  "explanation": "Two balls collide on a frictionless floor. Whatever happens in the impact, total momentum is conserved:\n\n$$m_1v_1 + m_2v_2 = m_1v_1' + m_2v_2'$$\n\nThe coefficient of restitution $e$ decides how the momentum is shared out. At $e = 1$ the collision is perfectly elastic and kinetic energy is conserved too; at $e = 0$ the balls move off together. This scene starts with equal masses and $e = 1$, the classic case where the balls simply **swap velocities** — the blue ball stops dead and the red one leaves at the blue one's original speed.\n\nChange the masses and watch the swap break down, while the total momentum readout stays put.",
+  "duration_s": 8.0,
+  "scene": {
+    "gravity": {
+      "x": 0,
+      "y": -9.81,
+      "z": 0
+    },
+    "ground": true,
+    "ground_material": {
+      "name": "ice",
+      "mu_s": 0.0,
+      "mu_k": 0.0,
+      "restitution": 0.0
+    },
+    "camera": {
+      "position": {
+        "x": -1,
+        "y": 5,
+        "z": 14
+      },
+      "target": {
+        "x": -1,
+        "y": 1,
+        "z": 0
+      },
+      "fov": 60
+    },
+    "bodies": [
+      {
+        "id": "ball1",
+        "type": "dynamic",
+        "shape": {
+          "kind": "sphere",
+          "radius": 0.5
+        },
+        "position": {
+          "x": -6,
+          "y": 0.5,
+          "z": 0
+        },
+        "rotation_deg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "linear_velocity": {
+          "x": 5.0,
+          "y": 0,
+          "z": 0
+        },
+        "mass_kg": 2.0,
+        "material": {
+          "name": "steel",
+          "mu_s": 0.0,
+          "mu_k": 0.0,
+          "restitution": 1.0
+        },
+        "color": "#0077ff",
+        "rests_on": null,
+        "pivot": null
+      },
+      {
+        "id": "ball2",
+        "type": "dynamic",
+        "shape": {
+          "kind": "sphere",
+          "radius": 0.5
+        },
+        "position": {
+          "x": 0,
+          "y": 0.5,
+          "z": 0
+        },
+        "rotation_deg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "linear_velocity": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mass_kg": 2.0,
+        "material": {
+          "name": "steel",
+          "mu_s": 0.0,
+          "mu_k": 0.0,
+          "restitution": 1.0
+        },
+        "color": "#e5533d",
+        "rests_on": null,
+        "pivot": null
+      }
+    ],
+    "joints": []
+  },
+  "controls": [
+    {
+      "bind": "bodies.ball1.mass_kg",
+      "label": "Mass m₁",
+      "unit": "kg",
+      "min": 0.5,
+      "max": 20,
+      "step": 0.1,
+      "options": null
+    },
+    {
+      "bind": "bodies.ball2.mass_kg",
+      "label": "Mass m₂",
+      "unit": "kg",
+      "min": 0.5,
+      "max": 20,
+      "step": 0.1,
+      "options": null
+    },
+    {
+      "bind": "bodies.ball1.linear_velocity.x",
+      "label": "Initial velocity v₁",
+      "unit": "m/s",
+      "min": 0,
+      "max": 20,
+      "step": 0.1,
+      "options": null
+    },
+    {
+      "bind": "bodies.ball1.material.restitution",
+      "label": "Restitution e",
+      "unit": null,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "options": null
+    }
+  ],
+  "readouts": [
+    {
+      "label": "v₁",
+      "quantity": "velocity_x",
+      "body": "ball1",
+      "unit": "m/s"
+    },
+    {
+      "label": "v₂",
+      "quantity": "velocity_x",
+      "body": "ball2",
+      "unit": "m/s"
+    },
+    {
+      "label": "Total momentum",
+      "quantity": "momentum",
+      "body": null,
+      "unit": "kg·m/s"
+    }
+  ],
+  "expected_physics": {
+    "law": "momentum_conservation",
+    "params": [
+      {
+        "name": "m1",
+        "path": "bodies.ball1.mass_kg"
+      },
+      {
+        "name": "m2",
+        "path": "bodies.ball2.mass_kg"
+      },
+      {
+        "name": "v1",
+        "path": "bodies.ball1.linear_velocity.x"
+      },
+      {
+        "name": "v2",
+        "path": "bodies.ball2.linear_velocity.x"
+      },
+      {
+        "name": "e",
+        "path": "bodies.ball1.material.restitution"
+      }
+    ],
+    "tolerance": 0.05,
+    "prediction": "p = 10 kg·m/s is conserved; with equal masses and e = 1 the balls swap velocities (v₁' = 0, v₂' = 5 m/s)."
+  }
+}

@@ -1,0 +1,244 @@
+{
+  "version": 1,
+  "title": "Pendulum",
+  "explanation": "A pendulum swings back and forth under gravity. For small swings its period depends only on its length and on $g$, not on its mass or on how far it starts:\n\n$$T \\approx 2\\pi\\sqrt{\\frac{L}{g}}$$\n\nThis one is a light rod 3 m long with a 3 kg bob at its end, released at 15°. Because the rod has some mass of its own, it is a *physical* pendulum: its period is $T = 3.45$ s, slightly shorter than the $3.47$ s the simple formula gives for $L = 3$ m.\n\nLengthen the arm to slow the swing, or lower $g$ to see how the same pendulum would swing on the Moon. Change the starting angle too: at these small angles the period barely moves.",
+  "duration_s": 20.0,
+  "scene": {
+    "gravity": {
+      "x": 0,
+      "y": -9.81,
+      "z": 0
+    },
+    "ground": true,
+    "ground_material": {
+      "name": "wood",
+      "mu_s": 0.5,
+      "mu_k": 0.4,
+      "restitution": 0.0
+    },
+    "camera": {
+      "position": {
+        "x": 0,
+        "y": 3.2,
+        "z": 9
+      },
+      "target": {
+        "x": 0,
+        "y": 3.2,
+        "z": 0
+      },
+      "fov": 60
+    },
+    "bodies": [
+      {
+        "rotation_deg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "linear_velocity": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mass_kg": null,
+        "material": {
+          "name": "steel",
+          "mu_s": 0.4,
+          "mu_k": 0.3,
+          "restitution": 0.0
+        },
+        "color": "#555f66",
+        "rests_on": null,
+        "pivot": null,
+        "id": "support_post",
+        "type": "fixed",
+        "shape": {
+          "kind": "box",
+          "half_extents": {
+            "x": 0.15,
+            "y": 2.5,
+            "z": 0.15
+          }
+        },
+        "position": {
+          "x": 0,
+          "y": 2.5,
+          "z": -0.6
+        }
+      },
+      {
+        "rotation_deg": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "linear_velocity": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mass_kg": null,
+        "material": {
+          "name": "steel",
+          "mu_s": 0.4,
+          "mu_k": 0.3,
+          "restitution": 0.0
+        },
+        "color": "#555f66",
+        "rests_on": null,
+        "pivot": null,
+        "id": "axle",
+        "type": "fixed",
+        "shape": {
+          "kind": "box",
+          "half_extents": {
+            "x": 0.09,
+            "y": 0.09,
+            "z": 0.35
+          }
+        },
+        "position": {
+          "x": 0,
+          "y": 4.8,
+          "z": -0.35
+        }
+      },
+      {
+        "rotation_deg": {
+          "x": 0,
+          "y": 0,
+          "z": 15
+        },
+        "linear_velocity": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "mass_kg": 0.3,
+        "material": {
+          "name": "steel",
+          "mu_s": 0.4,
+          "mu_k": 0.3,
+          "restitution": 0.0
+        },
+        "color": "#8a8f96",
+        "rests_on": null,
+        "pivot": null,
+        "id": "arm",
+        "type": "dynamic",
+        "shape": {
+          "kind": "box",
+          "half_extents": {
+            "x": 0.04,
+            "y": 1.5,
+            "z": 0.04
+          }
+        },
+        "position": {
+          "x": 0,
+          "y": 3.3,
+          "z": 0
+        },
+        "attachments": [
+          {
+            "id": "bob",
+            "mass_kg": 3.0,
+            "color": "#1f6fd0",
+            "shape": {
+              "kind": "sphere",
+              "radius": 0.2
+            },
+            "offset": {
+              "x": 0,
+              "y": -1.5,
+              "z": 0
+            }
+          }
+        ]
+      }
+    ],
+    "joints": [
+      {
+        "id": "hinge",
+        "kind": "revolute",
+        "body_a": "axle",
+        "body_b": "arm",
+        "axis": "z",
+        "anchor_a": {
+          "x": 0,
+          "y": 0,
+          "z": 0.35
+        },
+        "anchor_b": {
+          "x": 0,
+          "y": 1.5,
+          "z": 0
+        },
+        "stiffness": null,
+        "rest_length": null,
+        "damping": null
+      }
+    ]
+  },
+  "controls": [
+    {
+      "bind": "bodies.arm.shape.half_extents.y",
+      "label": "Half-length of the arm",
+      "unit": "m",
+      "min": 0.5,
+      "max": 2.1,
+      "step": 0.1,
+      "options": null
+    },
+    {
+      "bind": "gravity.y",
+      "label": "Gravity g",
+      "unit": "m/s²",
+      "min": -20,
+      "max": -1,
+      "step": 0.1,
+      "options": null
+    },
+    {
+      "bind": "bodies.arm.rotation_deg.z",
+      "label": "Starting angle",
+      "unit": "°",
+      "min": 5,
+      "max": 30,
+      "step": 1,
+      "options": null
+    }
+  ],
+  "readouts": [
+    {
+      "label": "Horizontal position",
+      "quantity": "position_x",
+      "body": "arm",
+      "unit": "m"
+    },
+    {
+      "label": "Height",
+      "quantity": "height",
+      "body": "arm",
+      "unit": "m"
+    },
+    {
+      "label": "Speed",
+      "quantity": "speed",
+      "body": "arm",
+      "unit": "m/s"
+    }
+  ],
+  "expected_physics": {
+    "law": "pendulum_period",
+    "params": [
+      {
+        "name": "length",
+        "path": "bodies.arm.shape.half_extents.y"
+      }
+    ],
+    "tolerance": 0.05,
+    "prediction": "Physical pendulum: T = 2π√((d² + k²)/(g d)) ≈ 3.45 s for small swings, close to the simple-pendulum value 2π√(L/g) = 3.47 s because the bob is much heavier than the rod; independent of mass."
+  }
+}

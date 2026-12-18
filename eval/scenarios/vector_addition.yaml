@@ -1,0 +1,19 @@
+# Diagrams group: two vectors added tip to tail.
+
+name: vector_addition
+group: diagrams
+law: vector_sum
+tolerance: 0.01
+
+prompts:
+  - "A boat heads north at 4 m/s across a river flowing east at 3 m/s. Draw its resultant velocity and give its speed and direction"
+  - "Add a 30 N force pointing east and a 40 N force at 60 degrees, and show the resultant on a diagram"
+  - "Show how two velocity vectors add tip to tail, with sliders for both"
+
+expected_controls:
+  - match: vectors
+    label: vector size or direction
+
+expected_readouts:
+  - magnitude
+  - angle_deg

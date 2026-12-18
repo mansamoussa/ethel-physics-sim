@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "A crate pulled across a floor",
+  "explanation": "A rope pulls the $10\\,\\mathrm{kg}$ crate to the right with $40\\,\\mathrm{N}$ while it slides at $2\\,\\mathrm{m/s}$. Kinetic friction is $\\mu_k N = 0.20 \\cdot 98.1\\,\\mathrm{N} = 19.6\\,\\mathrm{N}$, so $a = (F - \\mu_k N)/m = 2.04\\,\\mathrm{m/s^2}$ and the crate speeds up. Lower the force below $19.6\\,\\mathrm{N}$ and friction wins: the crate slows down and stops.",
+  "scene": {
+    "gravity": {"x": 0, "y": -9.81, "z": 0},
+    "ground": true,
+    "ground_material": {"name": "wood", "mu_s": 0.6, "mu_k": 0.2, "restitution": 0.0},
+    "camera": {"position": {"x": 8, "y": 4, "z": 16}, "target": {"x": 8, "y": 0, "z": 0}, "fov": 50, "view": "perspective"},
+    "bodies": [
+      {"id": "crate", "type": "dynamic", "shape": {"kind": "box", "half_extents": {"x": 0.4, "y": 0.4, "z": 0.4}},
+       "position": {"x": 0, "y": 0.4, "z": 0}, "rotation_deg": {"x": 0, "y": 0, "z": 0},
+       "linear_velocity": {"x": 2, "y": 0, "z": 0}, "mass_kg": 10,
+       "material": {"name": "wood", "mu_s": 0.6, "mu_k": 0.2, "restitution": 0.0},
+       "color": "#b45309", "rests_on": null, "pivot": null, "attachments": [], "motion": null,
+       "applied_force": {"x": 40, "y": 0, "z": 0}}
+    ],
+    "joints": [], "force_fields": [], "fluid_regions": []
+  },
+  "controls": [
+    {"bind": "bodies.crate.mass_kg", "label": "Mass", "unit": "kg", "min": 5, "max": 20, "step": 1, "options": null},
+    {"bind": "bodies.crate.applied_force.x", "label": "Pulling force", "unit": "N", "min": 0, "max": 60, "step": 1, "options": null},
+    {"bind": "bodies.crate.material.mu_k", "label": "Kinetic friction (crate on floor)", "unit": "", "min": 0, "max": 0.5, "step": 0.01, "options": null}
+  ],
+  "readouts": [
+    {"label": "Position", "quantity": "position_x", "body": "crate", "unit": "m", "at": "live", "other": null, "plane": "xy"},
+    {"label": "Speed", "quantity": "speed", "body": "crate", "unit": "m/s", "at": "live", "other": null, "plane": "xy"},
+    {"label": "Acceleration", "quantity": "acceleration_x", "body": "crate", "unit": "m/s²", "at": "live", "other": null, "plane": "xy"},
+    {"label": "Stopping time", "quantity": "time", "body": "crate", "unit": "s", "at": "rest", "other": null, "plane": "xy"},
+    {"label": "Stopping distance", "quantity": "distance", "body": "crate", "unit": "m", "at": "rest", "other": null, "plane": "xy"},
+    {"label": "Speed at the end", "quantity": "speed", "body": "crate", "unit": "m/s", "at": "end", "other": null, "plane": "xy"}
+  ],
+  "expected_physics": {"law": "applied_force", "params": [
+      {"name": "fx", "path": "bodies.crate.applied_force.x"},
+      {"name": "mass", "path": "bodies.crate.mass_kg"},
+      {"name": "mu_k", "path": "bodies.crate.material.mu_k"},
+      {"name": "mu_s", "path": "bodies.crate.material.mu_s"}
+    ], "tolerance": 0.05, "prediction": null, "bodies": ["crate"]},
+  "more_physics": [],
+  "duration_s": 3,
+  "stop_after_s": 3
+}

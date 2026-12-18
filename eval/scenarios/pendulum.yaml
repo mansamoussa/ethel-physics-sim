@@ -1,0 +1,40 @@
+# RQ2 held-out scenario: the pendulum.
+#
+# Added after the main runs, when the thesis review noticed that
+# `pendulum_period` was the one declarable law with no benchmark scenario.
+# Hinges (revolute joints), which a pendulum needs, arrived on 2026-08-09 in
+# response to a defect found in use: the schema accepted hinges the renderer
+# could not draw, and a requested pendulum dropped its bob. The benchmark had
+# been fixed a week earlier and was later extended for force fields and fluids,
+# but never for the pendulum.
+#
+# Held out: neither worked example in the prompt is a pendulum. The period is
+# the *physical* pendulum result, so a rod-and-bob assembly is scored against
+# its real inertia rather than the point-mass formula. The harness times the
+# horizontal position when a spec publishes it (one cycle per period) and falls
+# back to height or speed (two cycles) otherwise.
+
+name: pendulum
+law: pendulum_period
+tolerance: 0.05
+held_out: true
+
+prompts:
+  - "Show me a pendulum swinging"
+  - "How does the length of a swing change how long each swing takes?"
+  - "Simulate a grandfather clock pendulum and let me change its length"
+
+expected_controls:
+  - match: half_extents.y
+    label: length
+  - match: gravity
+    label: gravity
+
+expected_readouts:
+  - position_x
+  - height
+  - speed
+
+check:
+  after_s: 12.0
+  expect_motion: true

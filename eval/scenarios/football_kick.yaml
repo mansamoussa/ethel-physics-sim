@@ -1,0 +1,30 @@
+# RQ2 held-out scenario: projectile range, in a context the prompt never shows.
+#
+# Same law as `projectile`, but phrased as a sports question rather than a
+# mechanics exercise. The model has to recognise that "how far does it go" is
+# projectile_range and that the launch speed and angle it is given have to be
+# resolved into the linear_velocity components the scene actually stores.
+
+name: football_kick
+law: projectile_range
+tolerance: 0.05
+held_out: true
+
+prompts:
+  - "How far does a football go if I kick it at 25 m/s?"
+  - "Show me why a goal kick travels furthest at around 45 degrees"
+  - "What happens to the distance if I kick the ball harder but flatter?"
+
+expected_controls:
+  - match: linear_velocity
+    label: kick velocity
+  - match: gravity
+    label: gravity
+
+expected_readouts:
+  - position_x
+  - height
+
+check:
+  after_s: 3.0
+  expect_motion: true

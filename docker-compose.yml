@@ -1,0 +1,57 @@
+# Runs the production image locally, the way Azure runs it.
+#
+# Not a replacement for the normal development loop — `uvicorn --reload` plus
+# `npm run dev` is faster and has hot reload, and that stays the way to work on
+# the code. This is for the questions that only have an answer in the built
+# artefact: does the access gate behave, does the SPA fallback serve /gallery
+# and /embed, does the frontend actually come out of `dist` rather than Vite.
+#
+#   docker compose up --build
+#   open http://localhost:8000        # asks for a key, because both are set
+#
+# Answering those here rather than by pushing to main is the difference between
+# a ten-second check and a five-minute round trip through CI.
+
+services:
+  simchat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: simchat
+    ports:
+      - '8000:8000'
+    environment:
+      # Read from your shell or a local .env — never hard-coded here, which is
+      # the mistake `settings.py` exists to prevent. Nothing is sent to Azure
+      # unless you actually chat.
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-https://cog-openai-ethel.openai.azure.com/}
+      REASONING_DEPLOYMENT: ${REASONING_DEPLOYMENT:-Ethel_56sol}
+      INTENT_DEPLOYMENT: ${INTENT_DEPLOYMENT:-Ethel_56sol}
+
+      # Throwaway values: the point is to exercise the gate, not to protect
+      # anything. Setting both is what makes this behave like the deployment
+      # rather than like a local run, where an empty key means no gate at all.
+      AUTHOR_KEY: ${AUTHOR_KEY:-local-author}
+
+      STATIC_DIR: /app/static
+      TRACE_DIR: /mnt/traces
+
+    # Stands in for the Azure Files share. Without it traces are written to the
+    # container filesystem and vanish on `docker compose down`, which is the
+    # same way they would vanish on a redeploy in Azure.
+    volumes:
+      - traces:/mnt/traces
+
+    healthcheck:
+      # Exec form, not CMD-SHELL: no shell means no quote escaping to get wrong,
+      # and the image has Python but no curl.
+      test:
+        ['CMD', 'python', '-c', "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  traces:

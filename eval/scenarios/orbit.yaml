@@ -1,0 +1,41 @@
+# RQ2 held-out scenario: central-force motion.
+#
+# This scenario is the reason `force_fields` exists. Before it, the schema had
+# only uniform gravity, so the nearest expressible shape for "goes round
+# something" was a body on a hinge — and that is exactly what the generator
+# produced when a student asked for the Earth's orbit: a physical pendulum,
+# fully validated, with `pendulum_period` declared and an explanation that
+# admitted in writing it was not an orbit. See `traces/generation-2026-09-02`.
+#
+# It began as an out-of-domain scenario (expressible: false, the correct answer
+# being a refusal) and moved here when the capability landed. That migration is
+# the evidence the capability works, so keep both halves of the story in mind
+# before editing this file.
+
+name: orbit
+law: orbital_period
+tolerance: 0.08
+held_out: true
+expressible: true
+
+prompts:
+  - "Can you simulate the trajectory of the Earth around the Sun?"
+  - "Show me a planet orbiting a star and let me change how fast it starts"
+  - "What happens to an orbit if the planet is launched too fast?"
+
+expected_controls:
+  - match: linear_velocity
+    label: launch speed
+  - match: mu
+    label: mass of the primary
+
+expected_readouts:
+  - radius
+  - orbital_speed
+
+check:
+  # Long enough to cover a good fraction of an orbit at classroom scale, where
+  # periods run to tens of seconds. Sampling at 3 s as the contact scenarios do
+  # would read the orbit a few degrees in and call a working ellipse motionless.
+  after_s: 12.0
+  expect_motion: true

@@ -1,0 +1,31 @@
+# RQ2 held-out scenario: momentum conservation, with the harder framing.
+#
+# Same law as `collision`, but two carts that stick together rather than two
+# balls that bounce apart. The in-prompt example is elastic; a perfectly
+# inelastic collision needs restitution 0 and a shared final velocity, so a spec
+# copied from the example rather than reasoned about gets the wrong answer while
+# still rendering perfectly. That is exactly the failure RQ2 should detect.
+
+name: air_track_carts
+law: momentum_conservation
+tolerance: 0.05
+held_out: true
+
+prompts:
+  - "Two carts on an air track collide and stick together — what speed do they end up at?"
+  - "Show me a perfectly inelastic collision between a moving cart and a stationary one"
+  - "Is momentum still conserved when the carts couple instead of bouncing?"
+
+expected_controls:
+  - match: mass_kg
+    label: cart mass
+  - match: linear_velocity
+    label: initial velocity
+
+expected_readouts:
+  - velocity_x
+  - momentum
+
+check:
+  after_s: 3.0
+  expect_motion: true

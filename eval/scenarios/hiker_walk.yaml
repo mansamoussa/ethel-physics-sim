@@ -1,0 +1,23 @@
+# Kinematics group: a route walked leg by leg, motion given in advance.
+
+name: hiker_walk
+group: kinematics
+law: path_motion
+tolerance: 0.02
+
+prompts:
+  - "Simulate a hiker walking 300 m east and then 400 m north, and show the distance walked, the displacement and its angle north of east"
+  - "Show a runner jogging 2 km north and then 1.5 km west, and how far and in which direction she ends up from the start"
+  - "Simulate a walk around two sides of a field, comparing the distance walked with the displacement"
+
+expected_controls:
+  - match: legs
+    label: leg length
+
+expected_readouts:
+  - path_length
+  - distance
+  - heading_deg
+
+check:
+  after_s: 8.0

@@ -1,0 +1,1392 @@
+:root {
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --ink: #16191d;
+  --muted: #6b7280;
+  --line: #e3e6ea;
+  --accent: #2563eb;
+  --danger: #b91c1c;
+  --radius: 10px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+button { font: inherit; cursor: pointer; }
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* Only the chat page carries a sidebar; `/gallery` and the gate keep the plain
+   single-column `.page`, which is why this is a modifier and not a change to
+   the base — turning `.page` itself into a row laid the gallery's header and
+   list out side by side. */
+/* Full-bleed, so the sidebar meets the left edge of the screen. The centering
+   `.page` does moves down to `.column` below — otherwise the bar would be
+   anchored to the container rather than to the window, and would drift right
+   as the viewport widens. */
+.page-chat {
+  flex-direction: row;
+  gap: 24px;
+  max-width: none;
+  margin: 0;
+  padding-left: 0;
+}
+
+/* `min-width: 0` is load-bearing: a flex item defaults to `min-width: auto`,
+   which refuses to shrink below its content — and the thread contains
+   simulation canvases and `<pre>` blocks wide enough to push the whole page
+   into a horizontal scroll without it. */
+.column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  /* Holds the conversation to the width it had before the sidebar existed and
+     centres it in whatever is left of the window. `max-width` caps the grow,
+     which is what leaves free space for the auto margins to split. */
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+/* ── sidebar ─────────────────────────────────────────── */
+
+.sidebar {
+  flex: none;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* Left padding rather than page padding: the bar's border must reach the
+     window edge, but its buttons should not. */
+  padding: 18px 20px 18px 18px;
+  border-right: 1px solid var(--line);
+  /* Sticky, so the controls stay reachable in a long thread. `align-self`
+     overrides the container's default stretch — a stretched item has no free
+     space to stick within, and the bar would simply scroll away. */
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+}
+
+.sidebar-action {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 13px;
+  color: var(--ink);
+  text-decoration: none; /* `Reference scenarios` is a Link, styled as a button */
+}
+.sidebar-action:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.sidebar-action:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Pushed to the foot of the bar: signing out is not something to reach for by
+   accident while navigating. */
+.sidebar-foot { margin-top: auto; }
+
+.strategy-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.strategy-group legend { padding: 0 0 4px; font-size: 12.5px; color: var(--muted); }
+.strategy-group label { display: flex; align-items: baseline; gap: 7px; color: var(--ink); }
+.strategy-group input { margin: 0; accent-color: var(--accent); }
+.strategy-group:disabled { opacity: 0.5; }
+
+/* Past conversations (`ConversationList.tsx`): they take the height left in
+   the bar and scroll within it, so the settings above stay in reach. */
+.conversations {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 6px -8px 0 0;
+  padding-right: 8px;
+  border-top: 1px solid var(--line);
+}
+.conversations-group h3 {
+  margin: 12px 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.conversations-group ul { list-style: none; margin: 0; padding: 0; }
+.conversation {
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+}
+.conversation:hover, .conversation.active { background: var(--panel); }
+.conversation.active .conversation-open { font-weight: 600; }
+.conversation-open {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 5px 6px;
+  font-size: 12.5px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.conversation-open:disabled { cursor: not-allowed; opacity: 0.6; }
+.conversation-pending {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+  animation: conversation-pulse 1.2s ease-in-out infinite;
+}
+@keyframes conversation-pulse { 50% { opacity: 0.3; } }
+.conversation-actions { display: none; flex: none; }
+.conversation:hover .conversation-actions, .conversation.active .conversation-actions { display: inline-flex; }
+.conversation-actions button {
+  background: none;
+  border: 0;
+  padding: 2px 5px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.conversation-actions button:hover:not(:disabled) { color: var(--accent); }
+.conversation-rename {
+  width: 100%;
+  font: inherit;
+  font-size: 12.5px;
+  padding: 4px 6px;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+}
+.sidebar .conversation-confirm { width: 100%; justify-content: space-between; gap: 4px; padding: 4px 4px 4px 8px; font-size: 12px; }
+.sidebar .conversation-confirm button { padding: 2px 7px; font-size: 12px; }
+.conversations-error { margin: 0; font-size: 11.5px; color: var(--danger); }
+
+/* One column below tablet width: 190px of fixed chrome beside a chat thread is
+   most of a phone screen. */
+@media (max-width: 760px) {
+  /* Stacked, the bar is no longer against the left edge, so the page takes its
+     symmetric padding back and the bar stops supplying its own. */
+  .page-chat { flex-direction: column; gap: 0; padding-left: 16px; }
+  .sidebar {
+    width: auto;
+    height: auto;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 14px 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .column { margin: 0; }
+  .sidebar-action { width: auto; }
+  .sidebar-foot { margin-top: 0; margin-left: auto; }
+  .strategy-group { flex-direction: row; align-items: center; margin: 0; }
+  .strategy-group legend { padding: 0; }
+  .conversations { flex-basis: 100%; max-height: 160px; margin: 0; }
+}
+
+/* ── top bar ─────────────────────────────────────────── */
+
+.topbar {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 18px 4px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.topbar h1 { margin: 0; font-size: 19px; letter-spacing: -0.01em; }
+.topbar p { margin: 0; color: var(--muted); font-size: 13px; flex: 1; }
+.topbar-link { color: var(--accent); text-decoration: none; font-size: 13px; }
+.topbar-link:hover { text-decoration: underline; }
+
+.build-tag {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+/* In-page replacement for `window.confirm`: same two-way decision, without
+   blocking the tab behind browser chrome that cannot be styled. Used to
+   confirm deleting a saved conversation (`ConversationList.tsx`). */
+.conversation-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink);
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  border-radius: 6px;
+  padding: 4px 6px 4px 10px;
+}
+.conversation-confirm button {
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 3px 10px;
+  font-size: 13px;
+}
+.confirm-yes { background: var(--danger); color: #fff; }
+.confirm-yes:hover { filter: brightness(1.1); }
+.confirm-no { background: var(--panel); border-color: var(--line); color: var(--ink); }
+.confirm-no:hover { border-color: var(--muted); }
+
+/* ── thread ──────────────────────────────────────────── */
+
+.thread { flex: 1; padding: 20px 0 12px; display: flex; flex-direction: column; gap: 18px; }
+
+.empty { text-align: center; padding: 48px 16px; color: var(--muted); }
+.empty h2 { color: var(--ink); font-size: 20px; margin: 0 0 8px; }
+.empty p { max-width: 46ch; margin: 0 auto 22px; }
+
+.suggestions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.suggestions button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 14px;
+  color: var(--ink);
+  font-size: 13px;
+}
+.suggestions button:hover { border-color: var(--accent); color: var(--accent); }
+
+.msg { max-width: 100%; }
+.msg.user {
+  align-self: flex-end;
+  background: var(--accent);
+  color: #fff;
+  padding: 9px 14px;
+  border-radius: var(--radius) var(--radius) 2px var(--radius);
+  max-width: 75%;
+}
+.msg.user p { margin: 0; white-space: pre-wrap; }
+
+.msg.assistant {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.msg.assistant.simulation { padding: 0; overflow: hidden; }
+.msg.pending { color: var(--muted); font-style: italic; }
+
+.msg-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.msg.simulation .msg-meta { padding: 0 16px 10px; }
+
+/* Tabular numerals so a ticking counter does not shuffle the text beside it. */
+.elapsed {
+  font-variant-numeric: tabular-nums;
+  font-style: normal;
+  margin-left: auto;
+}
+.msg.pending .elapsed { margin-left: 0; }
+
+.error { color: var(--danger); }
+
+/* ── composer ────────────────────────────────────────── */
+
+.composer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding: 12px 0 18px;
+  background: linear-gradient(to top, var(--bg) 72%, transparent);
+}
+.composer textarea {
+  flex: 1;
+  resize: none;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  background: var(--panel);
+}
+.composer textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.composer button {
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.composer button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ── simulation card ─────────────────────────────────── */
+
+.sim-card { display: flex; flex-direction: column; }
+.sim-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.sim-card-head h3 { margin: 0; font-size: 15px; flex: 1; }
+.sim-card-actions { display: flex; align-items: center; gap: 8px; }
+.sim-card-actions button {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sim-card-actions button:hover { border-color: var(--accent); color: var(--accent); }
+.badge {
+  font-size: 11px;
+  background: #fef3c7;
+  color: #92400e;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.sim-card-explanation { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.sim-card-spec { border-top: 1px solid var(--line); }
+.sim-card-spec summary {
+  padding: 8px 16px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.sim-card-spec pre {
+  margin: 0;
+  padding: 12px 16px;
+  max-height: 320px;
+  overflow: auto;
+  background: #0f172a;
+  color: #cbd5e1;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+/* ── simulation ──────────────────────────────────────── */
+
+/* Controls on the left, the scene in the middle, its values and theory checks
+   on the right: one column for all three made a scene with several laws a long
+   scroll. The height a host asks for arrives as --sim-h. */
+.sim { width: 100%; container-type: inline-size; }
+.sim-layout { display: flex; height: var(--sim-h, 420px); min-height: 260px; }
+.sim-canvas { flex: 1; min-width: 0; }
+/* Positioning context for the hover tooltip, which is a plain DOM overlay
+   rather than a <Html> inside the canvas — following the pointer then costs
+   no React render at all. */
+.sim-canvas-hoverable { position: relative; }
+
+.sim-tooltip {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  max-width: 230px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.96);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.13);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.sim-tooltip[hidden] { display: none; }
+.sim-tooltip-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--line);
+}
+.sim-tooltip-swatch {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+.sim-tooltip-name {
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.sim-tooltip-kind {
+  margin-left: auto;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.sim-tooltip-rows { margin: 0; }
+.sim-tooltip-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sim-tooltip-rows dt { color: var(--muted); }
+.sim-tooltip-rows dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* Live rows are the ones the sampler rewrites each frame; the accent marks
+   them as measured rather than declared. */
+.sim-tooltip-live dd { color: var(--accent); }
+
+/* Pinned by a click. It stays where it was put and becomes interactive, so
+   the close button can be reached — a hover tooltip is pointer-transparent so
+   that it never sits under the cursor that summoned it. */
+.sim-tooltip-pinned {
+  pointer-events: auto;
+  border-color: var(--accent);
+  box-shadow: 0 8px 26px rgb(0 0 0 / 0.17);
+}
+.sim-tooltip-close {
+  margin-left: auto;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+}
+.sim-tooltip-close:hover { color: var(--ink); }
+.sim-tooltip-foot {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.sim-side {
+  width: 230px;
+  flex-shrink: 0;
+  padding: 12px;
+  overflow-y: auto;
+  background: #fbfcfd;
+  font-size: 13px;
+}
+.sim-controls { border-right: 1px solid var(--line); }
+.sim-values { border-left: 1px solid var(--line); }
+
+/* Too narrow for three columns (a chat bubble on a small window, a phone):
+   the scene keeps its height across the full width, and the two panels sit
+   side by side under it, each scrolling on its own. */
+@container (max-width: 760px) {
+  .sim-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "canvas canvas" "controls values";
+    height: auto;
+  }
+  .sim-canvas { grid-area: canvas; height: var(--sim-h, 420px); min-height: 260px; }
+  .sim-side { width: auto; max-height: 340px; border-top: 1px solid var(--line); }
+  .sim-controls { grid-area: controls; }
+  .sim-values { grid-area: values; border-left: 1px solid var(--line); }
+  .sim-side:only-of-type { grid-column: 1 / -1; border-left: 0; border-right: 0; }
+}
+@container (max-width: 480px) {
+  .sim-layout { grid-template-columns: 1fr; grid-template-areas: "canvas" "controls" "values"; }
+  .sim-values { border-left: 0; }
+  .sim-controls { border-right: 0; }
+}
+
+/* The scale of a top or side view (`PlanView.tsx`). */
+.sim-plan-scale {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* The values at the arrows' tips (`Vectors.tsx`), positioned by transform. */
+.sim-arrow-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sim-arrow-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff;
+}
+.sim-arrow-label-v { color: #2563eb; }
+.sim-arrow-label-f { color: #dc2626; }
+.sim-arrow-label-p { color: #b45309; }
+.sim-arrow-label-friction { color: #7c3aed; }
+
+/* What the arrows show, on the left of the canvas, below the body bar. */
+.sim-arrow-legend {
+  position: absolute;
+  left: 8px;
+  top: 44px;
+  z-index: 2;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--ink);
+  pointer-events: none;
+  max-width: 170px;
+}
+.sim-arrow-legend-row { display: flex; align-items: center; gap: 6px; line-height: 1.6; }
+.sim-arrow-legend p { margin: 4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.3; }
+
+/* Shown once nothing moves any more and the run has stopped (`RestWatch.tsx`). */
+.sim-rest {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* The bodies of the scene, along the top of the canvas (`BodyBar.tsx`). */
+.sim-bodybar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  z-index: 2;
+  pointer-events: none;
+  scrollbar-width: thin;
+}
+.sim-chip {
+  display: inline-flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12px;
+  pointer-events: auto;
+  overflow: hidden;
+}
+.sim-chip-selected { border-color: var(--accent); background: #fff; }
+.sim-chip-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+.sim-chip-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+.sim-chip-focus {
+  padding: 3px 10px;
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.sim-chip-focus[aria-pressed="true"] { background: var(--ink); }
+.sim-chip-arrows {
+  padding: 3px 9px;
+  background: #fff;
+  color: var(--muted);
+  border: 0;
+  border-left: 1px solid var(--line);
+  font: inherit;
+  cursor: pointer;
+}
+.sim-chip-arrows[aria-pressed="true"] { color: var(--danger); font-weight: 600; }
+
+/* Plots of the live readouts, under the simulation (`Plots.tsx`). */
+.sim-plots { border-top: 1px solid var(--line); background: #fbfcfd; padding: 8px 12px 10px; }
+.sim-plots-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sim-plots-toggle {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  cursor: pointer;
+}
+.sim-plot-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.sim-plot-range { display: flex; gap: 4px; font-size: 12px; }
+.sim-plot-chip {
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+.sim-plot-chip-on { border-color: var(--accent); color: var(--accent); background: #eff6ff; }
+.sim-plot-row { display: flex; gap: 10px; margin-top: 8px; }
+.sim-plot { flex: 1; min-width: 0; margin: 0; }
+.sim-plot figcaption { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.sim-plot canvas { display: block; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+@container (max-width: 760px) {
+  .sim-plot-row { flex-direction: column; }
+}
+
+.readouts table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+.readouts th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 3px 0;
+}
+.readouts td {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+.readouts .unit { color: var(--muted); font-size: 11px; }
+.readouts .readout-moment { color: var(--muted); font-weight: 400; font-size: 11px; }
+.readouts .prediction {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  background: #eff6ff;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.readouts .prediction p { margin: 0; }
+.readouts .prediction .law-check { margin-top: 4px; }
+.readouts .law-check-measuring { color: var(--muted); }
+.readouts .law-check-agrees { color: #15803d; }
+.readouts .law-check-differs { color: var(--danger); }
+
+/* The title on its own line, the run buttons (Pause, Relaunch, Reset) on the
+   next: three buttons and a title do not fit a 230 px column side by side. */
+.controls-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  row-gap: 6px;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.controls-buttons { display: flex; gap: 6px; flex-basis: 100%; }
+.controls-buttons .reset { flex: 1; }
+.control-speed { display: flex; align-items: center; gap: 4px; margin: -4px 0 12px; font-size: 12px; color: var(--muted); }
+.control-speed > span { margin-right: 4px; }
+.speed-option {
+  font: inherit;
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+.speed-option-on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.control-note { margin: 2px 0 10px; font-size: 12px; color: var(--muted); }
+.link-button { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; }
+.controls-head .reset {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 2px 8px;
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.control { display: block; margin-bottom: 11px; }
+.control-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+.control-value { color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+button.control-value {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: text;
+  border-bottom: 1px dotted currentColor;
+}
+button.control-value:hover { border-bottom-style: solid; }
+.control-value-input {
+  width: 6.5em;
+  font: inherit;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 4px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+}
+.control input[type='range'] { width: 100%; accent-color: var(--accent); }
+.control select {
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel);
+  font: inherit;
+  font-size: 12px;
+}
+
+/* A view option rather than a physics parameter, so it sits apart from the
+   sliders above it and reads as a different kind of thing.
+
+   Drawn as a switch rather than a checkbox: a checkbox reads as "tick this to
+   apply", which is what the sliders above already do, while a switch reads as
+   a thing that is currently on or off — which is what showing the paths is.
+
+   The control is a real <input type="checkbox">, laid transparently over the
+   whole row; the switch is the label's two pseudo-elements. Nothing here
+   reimplements a control, so focus, keyboard, and assistive technology are all
+   the browser's own. Sized to the panel's 12px type: a 32x18 track with a 14px
+   knob, rather than the 90x42 a settings page can afford. */
+.control-toggle {
+  position: relative;
+  margin: 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+.control-toggle > input[type='checkbox'] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.control-toggle > label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ink);
+  cursor: pointer;
+}
+/* the track. `order` puts it after the label's text, so the row reads
+   "Show paths  [switch]" — a pseudo-element is otherwise laid out before the
+   text it belongs to, which would leave the knob sitting over the words. */
+.control-toggle > label::before {
+  content: '';
+  order: 1;
+  flex: none;
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--line);
+  transition: background 0.18s ease-in;
+}
+/* the knob: 2px inside the track at rest, 2px from its far end when on */
+.control-toggle > label::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
+  transform: translateY(-50%);
+  transition: right 0.18s ease-in, box-shadow 0.18s ease-in;
+}
+.control-toggle > input[type='checkbox']:hover + label::after {
+  box-shadow: 0 2px 7px rgb(0 0 0 / 0.3);
+}
+.control-toggle > input[type='checkbox']:checked + label::before {
+  background: var(--accent);
+}
+.control-toggle > input[type='checkbox']:checked + label::after {
+  right: 2px;
+}
+/* The input is invisible, so its focus ring has to be drawn on the track. */
+.control-toggle > input[type='checkbox']:focus-visible + label::before {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .control-toggle > label::before,
+  .control-toggle > label::after {
+    transition: none;
+  }
+}
+
+/* ── learner feedback ────────────────────────────────── */
+/* Sits directly under the scene and shares its border, so the questions read
+   as part of the simulation rather than as a survey that happens to follow. */
+.feedback {
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent) 3%, var(--panel));
+}
+.feedback-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.feedback-state { margin-left: auto; text-transform: none; letter-spacing: 0; }
+.feedback-state.failed { color: var(--danger); }
+.feedback-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.feedback-question { font-size: 12.5px; color: var(--ink); }
+.feedback-choices { display: flex; gap: 6px; flex: none; }
+.feedback-pick {
+  min-width: 46px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  font: inherit;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.feedback-pick:hover { border-color: var(--accent); color: var(--ink); }
+.feedback-pick.chosen {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.feedback-more {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 11.5px;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.feedback-comment { margin-top: 6px; }
+.feedback-comment label {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.feedback-comment textarea {
+  width: 100%;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  font: inherit;
+  font-size: 12px;
+  resize: vertical;
+}
+.feedback-save {
+  margin-top: 4px;
+  padding: 3px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  color: #fff;
+  cursor: pointer;
+}
+/* Grey once the comment as shown is the comment stored. */
+.feedback-save:disabled {
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  cursor: default;
+}
+
+/* ── sandbox (JS baseline) ───────────────────────────── */
+
+.js-sandbox { position: relative; width: 100%; }
+.sandbox-errors {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 40%;
+  overflow: auto;
+  padding: 8px 12px;
+  background: #7f1d1d;
+  color: #fee2e2;
+  font-size: 12px;
+  font-family: ui-monospace, monospace;
+}
+.sandbox-errors ul { margin: 4px 0 0; padding-left: 18px; }
+.sandbox-slow { background: rgba(248, 250, 252, 0.95); color: var(--muted); font-family: inherit; border-top: 1px solid var(--line); }
+
+/* ── gallery ─────────────────────────────────────────── */
+
+.tabs { display: flex; gap: 6px; padding: 14px 0 10px; flex-wrap: wrap; }
+.tabs button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 14px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--ink);
+}
+.tabs button small { color: var(--muted); font-size: 11px; }
+.tabs button.active { border-color: var(--accent); color: var(--accent); }
+.tabs button.active small { color: var(--accent); opacity: 0.8; }
+
+.gallery {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.gallery-explanation { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+
+/* ── markdown ────────────────────────────────────────── */
+
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown p { margin: 0 0 10px; }
+.markdown code {
+  background: #eef1f5;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+.markdown .katex-display { margin: 12px 0; overflow-x: auto; overflow-y: hidden; }
+
+/* ── access gate ─────────────────────────────────────── */
+
+.gate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+}
+.gate-status { padding: 32px; color: var(--muted); text-align: center; }
+.gate-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 360px;
+  padding: 28px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.gate-card h1 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+.gate-lede { margin: 0; color: var(--muted); font-size: 13.5px; }
+.gate-card input {
+  font: inherit;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.gate-card input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.gate-card button {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 500;
+}
+.gate-card button:disabled { opacity: 0.45; cursor: not-allowed; }
+.gate-error { margin: 0; color: var(--danger); font-size: 13px; }
+
+/* ── strategy switch (signed-in sessions) ────────────── */
+
+/* The control itself is `.strategy-group`, up with the sidebar it lives in. */
+
+.sim-card.js .sim-card-explanation { color: var(--muted); font-size: 13.5px; }
+
+/* ── request counter (limited keys) ──────────────────── */
+
+.quota-counter {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  font-size: 12.5px;
+}
+.quota-label { color: var(--muted); }
+.quota-value { font-weight: 600; color: var(--ink); }
+.quota-counter.empty { border-color: var(--danger); }
+.quota-counter.empty .quota-value { color: var(--danger); }
+
+/* ── admin page ──────────────────────────────────────── */
+
+.admin-page { max-width: 1100px; }
+.admin-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin: 16px 0;
+}
+.admin-card h2 { margin: 0 0 12px; font-size: 16px; }
+.admin-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.admin-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); }
+.admin-form input { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; color: var(--ink); }
+.admin-note { flex: 1 1 220px; }
+.admin-form button, .admin-table button, .admin-issued button {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12.5px;
+}
+.admin-form button { border-color: var(--accent); color: var(--accent); }
+.admin-table button:disabled { opacity: 0.4; cursor: not-allowed; }
+.admin-table button.danger { color: var(--danger); }
+.admin-issued {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius);
+}
+.admin-issued code { display: block; word-break: break-all; padding: 8px; background: var(--bg); border-radius: 6px; }
+.admin-issued-actions { display: flex; gap: 8px; margin-top: 8px; }
+.admin-table-wrap { overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.admin-table th, .admin-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.admin-table th { color: var(--muted); font-weight: 500; }
+.admin-table tr.revoked td { color: var(--muted); }
+.admin-name { display: block; font-weight: 600; }
+.admin-subtle { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.admin-limit-edit { display: flex; gap: 4px; margin-top: 4px; }
+.admin-limit-edit input { width: 56px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.admin-empty { color: var(--muted); }
+
+.limit-notice {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  color: var(--danger);
+  background: var(--panel);
+  font-size: 13.5px;
+}
+
+/* ── benchmark review ────────────────────────────────── */
+
+/* Wider than the default page: a list of 168 simulations beside the scene. */
+.review-page { max-width: 1400px; }
+.review-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 18px;
+  padding-bottom: 32px;
+}
+@media (max-width: 860px) {
+  .review-layout { grid-template-columns: 1fr; }
+  .review-list { max-height: 260px; }
+}
+
+.review-list {
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: 8px;
+}
+.review-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 4px 8px;
+  font-size: 12.5px;
+  border-bottom: 1px solid var(--line);
+}
+.review-progress button {
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  padding: 3px 10px;
+}
+.review-progress button:disabled { background: var(--panel); color: var(--muted); border-color: var(--line); }
+.review-list h3 {
+  margin: 12px 4px 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.review-list ul { list-style: none; margin: 0; padding: 0; }
+.review-list li button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.review-list li button:hover { background: var(--bg); }
+.review-list li button.active { background: #e8effd; color: var(--accent); }
+.review-list li button small { margin-left: auto; color: var(--muted); }
+.review-mark { width: 14px; text-align: center; font-size: 12px; }
+.review-mark.yes { color: #15803d; }
+.review-mark.no { color: var(--danger); }
+.review-mark.part { color: #b45309; }
+.review-mark.open, .review-mark.declined { color: var(--muted); }
+
+.review-detail { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.review-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.review-request {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--panel);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 14px;
+}
+.review-declined {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  font-size: 13.5px;
+}
+
+.review-checks {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  font-size: 13px;
+}
+.review-checks h2 { margin: 0 0 8px; font-size: 14px; }
+.review-checks dl { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 6px 12px; margin: 0; }
+.review-checks dt { color: var(--muted); }
+.review-checks dd { margin: 0; }
+.review-checks dd ul { margin: 2px 0 0; padding-left: 18px; }
+.review-checks .admin-subtle { margin: 2px 0 0; }
+.check-ok { color: #15803d; font-weight: 600; }
+.check-fail { color: var(--danger); font-weight: 600; }
+.review-physics { border-collapse: collapse; margin-top: 6px; font-size: 12.5px; }
+.review-physics th, .review-physics td { padding: 2px 10px 2px 0; text-align: left; }
+.review-physics th { color: var(--muted); font-weight: 500; }
+
+/* The author's grade, shown to everyone else: answers visible, nothing to click. */
+.feedback-pick:disabled { cursor: default; }
+.feedback-pick:disabled:not(.chosen) { opacity: 0.55; }
+.feedback-readonly-comment {
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 12.5px;
+  white-space: pre-wrap;
+}
+
+/* ── expert evaluation ───────────────────────────────── */
+
+.eval-composer { margin-top: 0; }
+.eval-composer textarea,
+.eval-edit textarea,
+.eval-drafts textarea {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+.eval-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.eval-row button,
+.review-declined .eval-row button {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  font-size: 12.5px;
+}
+.eval-row button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.eval-row button:disabled { opacity: 0.45; cursor: default; }
+.eval-row button.danger { color: var(--danger); }
+.eval-row .eval-submit {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.eval-row .eval-submit:hover:not(:disabled) { color: #fff; }
+.eval-drafts { margin: 10px 0; padding-left: 22px; }
+.eval-drafts li { margin-bottom: 8px; }
+.eval-drafts li button { margin-top: 3px; border: 0; background: none; color: var(--danger); font-size: 12px; padding: 0; }
+.eval-options { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 6px; }
+.eval-force { display: block; font-size: 13px; margin: 6px 0; }
+.eval-force input { margin-right: 6px; accent-color: var(--accent); }
+
+.eval-questions { list-style: none; margin: 0; padding: 0; }
+.eval-questions > li { margin: 10px 0 0; }
+.eval-question-text {
+  display: block;
+  padding: 0 4px 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.eval-list-actions { border-bottom: 0; padding-top: 6px; justify-content: flex-start; flex-wrap: wrap; }
+.eval-list-actions button {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 12px;
+  padding: 3px 10px;
+}
+.eval-list-actions button.danger { color: var(--danger); border-color: var(--danger); }
+
+/* 2D diagrams (`diagram/DiagramRenderer.tsx`). */
+.diagram-canvas { background: #fff; }
+.diagram-box { position: absolute; inset: 0; }
+.diagram-canvas { position: relative; }
+.diagram-gridline { stroke: #e5e7eb; stroke-width: 1; }
+.diagram-axis { stroke: #64748b; stroke-width: 1.4; }
+.diagram-tick { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.diagram-axis-label { font-size: 12px; fill: var(--ink); }
+.diagram-label { font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.diagram-point { fill: var(--ink); }
+.diagram-components line { stroke-width: 1.4; stroke-dasharray: 4 4; opacity: 0.7; }
+.diagram-angle path { stroke: #b45309; stroke-width: 1.8; }
+.diagram-angle text { fill: #b45309; }
+
+/* The shared expert evaluation (`SharedEvaluation.tsx`). */
+.shared-summary { flex-direction: column; align-items: flex-start; gap: 2px; }
+.shared-summary small { color: var(--muted); font-size: 11.5px; }
+.shared-grade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--panel);
+  font-size: 13px;
+}
+.shared-grade q { flex-basis: 100%; color: var(--ink); font-style: italic; }

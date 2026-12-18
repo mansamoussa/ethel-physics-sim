@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "title": "A moon orbiting a planet that orbits a star",
+  "explanation": "Two inverse-square attractions act at once and simply add. The star pulls both the planet and the moon; the planet pulls the moon as well. Because the moon is only 0.30 m from its planet but 9 m from the star, the planet's pull on it is the stronger — $0.72/0.30^2 = 7.7$ against $36/9^2 = 0.44$ — and that is what makes *the moon orbits the planet* the true description even though the star pulls it too.\n\nThe planet circles the star at $v=\\sqrt{\\mu_\\star/a}=2.0\\,\\mathrm{m/s}$. The moon must carry that motion **plus** its own orbit: it circles the planet at $\\sqrt{\\mu_p/r}=1.54\\,\\mathrm{m/s}$, so it is launched at $2.0+1.54=3.54\\,\\mathrm{m/s}$. A moon given only its own orbital speed is left behind by the planet immediately.\n\nThe planet's Hill radius is $a(\\mu_p/3\\mu_\\star)^{1/3}=1.69\\,\\mathrm{m}$, but that is where the two pulls merely balance — a moon is actually torn away well inside it, from about 0.59 m out. This one sits at $0.30\\,\\mathrm{m}$, comfortably clear. Widen its launch speed and watch the far point of its orbit climb toward that limit.\n\nMoon mass does nothing at all: the pull is proportional to the mass it accelerates, so it cancels, exactly as it does for a falling body.",
+  "scene": {
+    "gravity": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "bodies": [
+      {
+        "id": "star",
+        "type": "fixed",
+        "shape": {
+          "kind": "sphere",
+          "half_extents": null,
+          "radius": 1.0,
+          "height": null
+        },
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "linear_velocity": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "mass_kg": null,
+        "material": {
+          "name": "custom",
+          "mu_s": 0.0,
+          "mu_k": 0.0,
+          "restitution": 0.0
+        },
+        "color": "#ffb000",
+        "rests_on": null,
+        "pivot": null,
+        "attachments": []
+      },
+      {
+        "id": "planet",
+        "type": "dynamic",
+        "shape": {
+          "kind": "sphere",
+          "half_extents": null,
+          "radius": 0.12,
+          "height": null
+        },
+        "position": {
+          "x": 9.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "linear_velocity": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 2.0
+        },
+        "mass_kg": 5.0,
+        "material": {
+          "name": "custom",
+          "mu_s": 0.0,
+          "mu_k": 0.0,
+          "restitution": 0.0
+        },
+        "color": "#1677d2",
+        "rests_on": null,
+        "pivot": null,
+        "attachments": []
+      },
+      {
+        "id": "moon",
+        "type": "dynamic",
+        "shape": {
+          "kind": "sphere",
+          "half_extents": null,
+          "radius": 0.05,
+          "height": null
+        },
+        "position": {
+          "x": 9.305,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "linear_velocity": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 3.5364
+        },
+        "mass_kg": 0.06,
+        "material": {
+          "name": "custom",
+          "mu_s": 0.0,
+          "mu_k": 0.0,
+          "restitution": 0.0
+        },
+        "color": "#c9d1d9",
+        "rests_on": null,
+        "pivot": null,
+        "attachments": []
+      }
+    ],
+    "joints": [],
+    "force_fields": [
+      {
+        "id": "star_gravity",
+        "kind": "point_gravity",
+        "source": "star",
+        "mu": 36.0,
+        "affects": [
+          "planet",
+          "moon"
+        ]
+      },
+      {
+        "id": "planet_gravity",
+        "kind": "point_gravity",
+        "source": "planet",
+        "mu": 0.72,
+        "affects": [
+          "moon"
+        ]
+      }
+    ],
+    "ground": false,
+    "ground_material": {
+      "name": "custom",
+      "mu_s": 0.0,
+      "mu_k": 0.0,
+      "restitution": 0.0
+    },
+    "camera": {
+      "position": {
+        "x": 0.0,
+        "y": 24.0,
+        "z": 17.0
+      },
+      "target": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "fov": 55.0
+    }
+  },
+  "controls": [
+    {
+      "bind": "bodies.moon.linear_velocity.z",
+      "label": "Moon's launch speed",
+      "unit": "m/s",
+      "min": 3.398,
+      "max": 3.675,
+      "step": 0.01,
+      "options": null
+    },
+    {
+      "bind": "force_fields.planet_gravity.mu",
+      "label": "Planet mass (GM)",
+      "unit": "m³/s²",
+      "min": 0.691,
+      "max": 0.749,
+      "step": 0.005,
+      "options": null
+    },
+    {
+      "bind": "bodies.moon.mass_kg",
+      "label": "Moon mass",
+      "unit": "kg",
+      "min": 0.02,
+      "max": 0.3,
+      "step": 0.02,
+      "options": null
+    }
+  ],
+  "readouts": [
+    {
+      "label": "Moon's distance from the planet",
+      "quantity": "radius",
+      "body": "moon",
+      "unit": "m"
+    },
+    {
+      "label": "Moon's speed about the planet",
+      "quantity": "orbital_speed",
+      "body": "moon",
+      "unit": "m/s"
+    },
+    {
+      "label": "Planet's distance from the star",
+      "quantity": "radius",
+      "body": "planet",
+      "unit": "m"
+    }
+  ],
+  "expected_physics": {
+    "law": "orbital_period",
+    "params": [
+      {
+        "name": "mu",
+        "path": "force_fields.planet_gravity.mu"
+      },
+      {
+        "name": "r0",
+        "path": "bodies.moon.position.x"
+      },
+      {
+        "name": "v0",
+        "path": "bodies.moon.linear_velocity.z"
+      }
+    ],
+    "tolerance": 0.1,
+    "prediction": "T = 2*pi*sqrt(a^3/mu) = 1.247 s (a = 0.30 m, e = 0.000, mu = 0.7 m^3/s^2). At r0 = 0.30 m the circular speed is 1.54 m/s and v0 = 1.54 m/s, so the orbit is circular."
+  },
+  "duration_s": 60.0
+}

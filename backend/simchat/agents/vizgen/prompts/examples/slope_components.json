@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "title": "Weight resolved along and across a 30° slope",
+  "explanation": "A $10\\,\\mathrm{kg}$ block on a $30^\\circ$ slope weighs $mg = 98.1\\,\\mathrm{N}$. In axes along the slope ($x$, pointing down it) and across it ($y$), the weight points $30^\\circ$ away from $-y$: its component along the slope is $mg\\sin 30^\\circ = 49.05\\,\\mathrm{N}$, the part that pulls the block down, and across it $-mg\\cos 30^\\circ = -84.96\\,\\mathrm{N}$, the part the surface pushes back against. Turn the slope steeper and the along-slope part grows.",
+  "axes": {
+    "x": {"label": "Along the slope", "unit": "N", "min": -20, "max": 120},
+    "y": {"label": "Across the slope", "unit": "N", "min": -110, "max": 20},
+    "equal_scale": true,
+    "grid": true
+  },
+  "points": [],
+  "vectors": [
+    {"id": "weight", "kind": "polar", "tail": null, "dx": null, "dy": null, "magnitude": 98.1, "angle_deg": -60, "start": null, "end": null, "of": [], "label": "mg", "color": "#dc2626", "dashed": false, "show_components": true, "show_magnitude": true}
+  ],
+  "angles": [
+    {"id": "tilt", "between": ["axis:-y", "weight"], "label": "30°"}
+  ],
+  "curves": [],
+  "controls": [
+    {"bind": "vectors.weight.angle_deg", "label": "Weight direction (−90° + slope angle)", "unit": "°", "min": -85, "max": -5, "step": 1, "options": null}
+  ],
+  "readouts": [
+    {"label": "Along the slope", "quantity": "x_component", "of": ["weight"], "at": null, "unit": "N"},
+    {"label": "Across the slope", "quantity": "y_component", "of": ["weight"], "at": null, "unit": "N"}
+  ],
+  "expected_math": [
+    {"law": "components", "of": ["weight"], "claimed": [
+      {"name": "x", "value": 49.05},
+      {"name": "y", "value": -84.96}
+    ], "tolerance": 0.01}
+  ]
+}

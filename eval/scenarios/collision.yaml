@@ -1,0 +1,24 @@
+name: collision
+law: momentum_conservation
+tolerance: 0.05
+
+prompts:
+  - "Can I see two balls colliding elastically?"
+  - "Show me conservation of momentum in a collision"
+  - "What happens when a heavy ball hits a light one?"
+
+expected_controls:
+  - match: mass_kg
+    label: mass
+  - match: linear_velocity
+    label: initial velocity
+  - match: restitution
+    label: restitution
+
+expected_readouts:
+  - velocity_x
+  - momentum
+
+check:
+  after_s: 3.0
+  expect_motion: true

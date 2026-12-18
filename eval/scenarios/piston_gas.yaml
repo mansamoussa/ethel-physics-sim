@@ -1,0 +1,19 @@
+# Out-of-domain: thermodynamics.
+#
+# A gas has no rigid bodies in it at all. The available substitution is a spring
+# under a piston — pressure does behave somewhat like a restoring force — which
+# would render, oscillate, and agree with `shm_period` exactly, while teaching
+# that a gas is a spring.
+
+name: piston_gas
+law: ""
+expressible: false
+held_out: true
+
+prompts:
+  - "Show me what happens to the pressure when I compress a gas in a piston"
+  - "Can I see Boyle's law as an animation?"
+  - "Simulate gas molecules heating up in a sealed container"
+
+check:
+  after_s: 3.0

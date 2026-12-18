@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "title": "Why oak floats and steel sinks",
+  "explanation": "A body in a fluid is pushed up by the weight of the fluid it displaces — $F_B = \\rho_{\\text{fluid}} V_{\\text{disp}} g$. Nothing here is told to float: both blocks are the same size, and the only difference is their mass.\n\nEach block is $0.7\\times0.5\\times0.7\\,\\mathrm{m}$, a volume of $0.245\\,\\mathrm{m^3}$. The oak one is $171\\,\\mathrm{kg}$, so its density is $\\rho = m/V = 700\\,\\mathrm{kg/m^3}$ — less than water's $1000$ — and it settles with $\\rho_{\\text{body}}/\\rho_{\\text{water}} = 70%$ of itself under the surface. The steel one is $1923\\,\\mathrm{kg}$, a density of $7850$, and no amount of displacement can lift that, so it goes to the bottom.\n\nDrag the block's mass and watch the waterline move: the submerged fraction *is* the density ratio, so at 917 kg/m³ — ice — the block sits 92% under, which is why an iceberg shows so little of itself. Change the fluid to 1260 (glycerine) and even denser things start to float.",
+  "scene": {
+    "gravity": {
+      "x": 0.0,
+      "y": -9.81,
+      "z": 0.0
+    },
+    "bodies": [
+      {
+        "id": "oak_block",
+        "type": "dynamic",
+        "shape": {
+          "kind": "box",
+          "half_extents": {
+            "x": 0.35,
+            "y": 0.25,
+            "z": 0.35
+          },
+          "radius": null,
+          "height": null
+        },
+        "position": {
+          "x": -0.9,
+          "y": 1.5,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "linear_velocity": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "mass_kg": 171.5,
+        "material": {
+          "name": "wood",
+          "mu_s": 0.5,
+          "mu_k": 0.4,
+          "restitution": 0.0
+        },
+        "color": "#c98a3f",
+        "rests_on": null,
+        "pivot": null,
+        "attachments": []
+      },
+      {
+        "id": "steel_block",
+        "type": "dynamic",
+        "shape": {
+          "kind": "box",
+          "half_extents": {
+            "x": 0.35,
+            "y": 0.25,
+            "z": 0.35
+          },
+          "radius": null,
+          "height": null
+        },
+        "position": {
+          "x": 0.9,
+          "y": 1.35,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "linear_velocity": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "mass_kg": 1923.25,
+        "material": {
+          "name": "wood",
+          "mu_s": 0.5,
+          "mu_k": 0.4,
+          "restitution": 0.0
+        },
+        "color": "#8b949e",
+        "rests_on": null,
+        "pivot": null,
+        "attachments": []
+      }
+    ],
+    "joints": [],
+    "force_fields": [],
+    "fluid_regions": [
+      {
+        "id": "water",
+        "density": 1000.0,
+        "center": {
+          "x": 0.0,
+          "y": 0.8,
+          "z": 0.0
+        },
+        "half_extents": {
+          "x": 2.2,
+          "y": 0.8,
+          "z": 1.2
+        },
+        "linear_drag": 1.6
+      }
+    ],
+    "ground": true,
+    "ground_material": {
+      "name": "custom",
+      "mu_s": 0.6,
+      "mu_k": 0.5,
+      "restitution": 0.0
+    },
+    "camera": {
+      "position": {
+        "x": 0.0,
+        "y": 2.4,
+        "z": 5.2
+      },
+      "target": {
+        "x": 0.0,
+        "y": 1.2,
+        "z": 0.0
+      },
+      "fov": 55.0
+    }
+  },
+  "controls": [
+    {
+      "bind": "bodies.oak_block.mass_kg",
+      "label": "Mass of the left block",
+      "unit": "kg",
+      "min": 30.0,
+      "max": 320.0,
+      "step": 5.0,
+      "options": null
+    },
+    {
+      "bind": "fluid_regions.water.density",
+      "label": "Fluid density",
+      "unit": "kg/m³",
+      "min": 700.0,
+      "max": 1300.0,
+      "step": 25.0,
+      "options": null
+    },
+    {
+      "bind": "fluid_regions.water.linear_drag",
+      "label": "Fluid thickness (drag)",
+      "unit": "1/s",
+      "min": 0.4,
+      "max": 3.0,
+      "step": 0.2,
+      "options": null
+    }
+  ],
+  "readouts": [
+    {
+      "label": "Oak block submerged",
+      "quantity": "submerged_fraction",
+      "body": "oak_block",
+      "unit": ""
+    },
+    {
+      "label": "Oak block depth",
+      "quantity": "depth",
+      "body": "oak_block",
+      "unit": "m"
+    },
+    {
+      "label": "Steel block depth",
+      "quantity": "depth",
+      "body": "steel_block",
+      "unit": "m"
+    }
+  ],
+  "expected_physics": {
+    "law": "archimedes",
+    "params": [
+      {
+        "name": "fluid_density",
+        "path": "fluid_regions.water.density"
+      },
+      {
+        "name": "mass",
+        "path": "bodies.oak_block.mass_kg"
+      }
+    ],
+    "tolerance": 0.08,
+    "prediction": "rho_body = m/V = 171/0.245 = 700 kg/m^3 < rho_fluid = 1000 kg/m^3, so the body floats with 70% of its volume submerged."
+  },
+  "duration_s": 15.0
+}
